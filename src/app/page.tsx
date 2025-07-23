@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { useInView } from "react-intersection-observer"
 import CountUp from "react-countup"
 import { personalInfo, stats, services, pricePlans, testimonials } from "../content"
+import { getPersonalInfo, extractPersonalInfo } from "../lib/contentful-api"
 import { colors } from "../styles/theme"
 
 // ---------------------------STYLED COMPONENTS-------------------------------------------//
@@ -255,11 +256,43 @@ const ServicesSection = ({ services }: { services: Service[] }) => {
 
 export default function Home() {
   const [typedText, setTypedText] = useState("")
-  const textToType = personalInfo.typingTexts
   const [textIndex, setTextIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
+  const [contentfulData, setContentfulData] = useState<{
+    firstName: string
+    lastName: string
+    name: string
+    title: string
+    subtitle: string
+    residence: string
+    city: string
+    age: number
+    avatar: string
+    bannerImage: string
+    typingTexts: string[]
+    bannerTitle: string
+    bannerSubtitle: string
+    cvDownloadUrl: string
+  } | null>(null)
 
   useEffect(() => {
+    async function fetchContentfulData() {
+      try {
+        const data = await getPersonalInfo()
+        if (data) {
+          const extracted = extractPersonalInfo(data)
+          setContentfulData(extracted)
+        }
+      } catch (error) {
+        console.error("Error fetching Contentful data:", error)
+      }
+    }
+    fetchContentfulData()
+  }, [])
+
+  useEffect(() => {
+    const textToType = contentfulData?.typingTexts || personalInfo.typingTexts
+
     const typingInterval = setInterval(() => {
       if (charIndex < textToType[textIndex].length) {
         setTypedText((prev) => prev + textToType[textIndex][charIndex])
@@ -275,7 +308,7 @@ export default function Home() {
     }, 100)
 
     return () => clearInterval(typingInterval)
-  }, [charIndex, textIndex])
+  }, [charIndex, textIndex, contentfulData])
 
   return (
     <Box component="main" sx={{ flexGrow: 1, overflow: "hidden" }}>
@@ -284,10 +317,10 @@ export default function Home() {
         <Container>
           <Box sx={{ position: "relative", maxWidth: 600, zIndex: 1 }}>
             <Typography variant="h1" color="text.primary" gutterBottom sx={{ fontWeight: 700, fontSize: { xs: "2.5rem", md: "4rem" } }}>
-              {personalInfo.bannerTitle}
+              {contentfulData?.bannerTitle || personalInfo.bannerTitle}
             </Typography>
             <Typography variant="h1" color="text.secondary" gutterBottom sx={{ fontWeight: 700, fontSize: { xs: "2.5rem", md: "4rem" } }}>
-              {personalInfo.bannerSubtitle}
+              {contentfulData?.bannerSubtitle || personalInfo.bannerSubtitle}
             </Typography>
             <Typography
               variant="h6"
@@ -305,7 +338,7 @@ export default function Home() {
               Explore Now
             </StyledButton>
           </Box>
-          <BannerPhoto src={personalInfo.bannerImage} alt={personalInfo.name} />
+          <BannerPhoto src={contentfulData?.bannerImage || personalInfo.bannerImage} alt={contentfulData?.name || personalInfo.name} />
         </Container>
       </Banner>
 
