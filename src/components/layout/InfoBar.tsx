@@ -1,24 +1,58 @@
 "use client"
 
-import React from "react"
+import React, { useState, useEffect } from "react"
 import { Box, Avatar, Typography, Divider, LinearProgress, List, ListItem, Button, CircularProgress } from "@mui/material"
 import { styled } from "@mui/material/styles"
 import { colors } from "../../styles/theme"
 import { personalInfo, socialLinks, developerSkills, hardSkills, knowledgeList } from "../../content"
+import { getPersonalInfo, extractPersonalInfo } from "../../lib/contentful-api"
 
 const InfoBar = () => {
+  const [contentfulData, setContentfulData] = useState<{
+    firstName: string
+    lastName: string
+    name: string
+    title: string
+    subtitle: string
+    residence: string
+    city: string
+    age: number
+    avatar: string
+    bannerImage: string
+    typingTexts: string[]
+    bannerTitle: string
+    bannerSubtitle: string
+    cvDownloadUrl: string
+  } | null>(null)
+
+  useEffect(() => {
+    async function fetchContentfulData() {
+      try {
+        const data = await getPersonalInfo()
+        if (data) {
+          const extracted = extractPersonalInfo(data)
+          setContentfulData(extracted)
+        }
+      } catch (error) {
+        console.error("Error fetching Contentful data:", error)
+      }
+    }
+    fetchContentfulData()
+  }, [])
+
+  const displayData = contentfulData || personalInfo
   return (
     <InfoBarContainer>
       <ProfileSection>
         <Box sx={{ position: "relative", display: "inline-block" }}>
-          <StyledAvatar src={personalInfo.avatar} />
+          <StyledAvatar src={displayData.avatar} />
           <AvailableLamp />
         </Box>
         <Typography variant="h5" color="textPrimary" gutterBottom sx={{ mb: 1, fontSize: "14px", fontWeight: 600 }}>
-          {personalInfo.name}
+          {displayData.name}
         </Typography>
         <Typography variant="body2" color="textSecondary" sx={{ fontSize: "11px" }}>
-          {personalInfo.title} <br />
+          {displayData.title} <br />
         </Typography>
       </ProfileSection>
 
@@ -31,7 +65,7 @@ const InfoBar = () => {
                 Residence:
               </Typography>
               <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {personalInfo.residence}
+                {displayData.residence}
               </Typography>
             </ListItem>
             <ListItem sx={{ p: 0, mb: 0.5, justifyContent: "space-between" }}>
@@ -39,7 +73,7 @@ const InfoBar = () => {
                 City:
               </Typography>
               <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {personalInfo.city}
+                {displayData.city}
               </Typography>
             </ListItem>
             <ListItem sx={{ p: 0, mb: 0.5, justifyContent: "space-between" }}>
@@ -47,7 +81,7 @@ const InfoBar = () => {
                 Age:
               </Typography>
               <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {personalInfo.age}
+                {displayData.age}
               </Typography>
             </ListItem>
           </List>
@@ -124,7 +158,7 @@ const InfoBar = () => {
           <Button
             variant="contained"
             color="primary"
-            href={personalInfo.cvDownloadUrl}
+            href={displayData.cvDownloadUrl}
             download
             sx={{
               textTransform: "uppercase",
