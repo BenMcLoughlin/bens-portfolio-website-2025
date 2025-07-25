@@ -15,28 +15,12 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true)
   const [isMounted, setIsMounted] = useState(false)
-  const [contentfulData, setContentfulData] = useState<{
-    firstName: string
-    lastName: string
-    name: string
-    title: string
-    subtitle: string
-    residence: string
-    city: string
-    age: number
-    avatar: string
-    bannerImage: string
-    typingTexts: string[]
-    bannerTitle: string
-    bannerSubtitle: string
-    cvDownloadUrl: string
-  } | null>(null)
+  const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null)
 
   const handleLoadingComplete = () => {
     setIsLoading(false)
   }
 
-  // Handle client-side mounting to prevent hydration issues
   useEffect(() => {
     setIsMounted(true)
   }, [])
@@ -56,31 +40,131 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     fetchContentfulData()
   }, [])
 
-  // Show loading screen only on client side and only on the home page
   if (!isMounted) {
     return null
   }
 
   if (isLoading && typeof window !== "undefined" && window.location.pathname === "/") {
-    return <LoadingScreen onComplete={handleLoadingComplete} duration={2000} name={contentfulData?.name || "Ben McLoughlin"} />
+    return <LoadingScreen onComplete={handleLoadingComplete} duration={2000} name="Ben McLoughlin" />
   }
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: colors.appBackground }}>
-      <InfoBar />
+    <Box
+      sx={{
+        padding: "15px",
+        backgroundColor: colors.appBackground,
+        width: "100vw",
+        height: "100vh",
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
       <Box
-        component="main"
         sx={{
-          flexGrow: 1,
-          marginLeft: "290px",
-          minWidth: 80,
-          overflowX: "hidden",
-          bgcolor: colors.contentBackground,
+          maxWidth: "1440px",
+          marginLeft: "auto",
+          marginRight: "auto",
+          backgroundColor: colors.contentBackground,
+          width: "100%",
+          height: "100%",
+          position: "relative",
+          overflow: "hidden",
+          boxShadow: "0 3px 8px 0 rgba(15, 15, 20, 0.2)",
         }}
       >
-        {children}
+        <Box
+          sx={{
+            position: "relative",
+            display: "flex",
+            flexWrap: "nowrap",
+            height: "100%",
+          }}
+        >
+          <InfoBar />
+
+          <Box
+            component="main"
+            sx={{
+              position: "relative",
+              overflow: "hidden",
+              width: "100%",
+              height: "calc(100vh - 30px)",
+              paddingLeft: "320px", // 290px InfoBar width + 15px margin + 15px spacing
+              paddingRight: "80px",
+              transition: "0.55s ease-in-out",
+              "@media (max-width: 920px)": {
+                paddingLeft: 0,
+                paddingRight: 0,
+                paddingTop: "70px",
+                height: "100vh",
+              },
+            }}
+          >
+            <Box
+              sx={{
+                background: "rgba(30, 30, 40, 0.88)",
+                position: "absolute",
+                zIndex: 9,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                pointerEvents: "none",
+                opacity: 0,
+                transition: "0.55s ease-in-out",
+              }}
+            />
+
+            <Box
+              sx={{
+                overflow: "hidden",
+                position: "absolute",
+                width: "100%",
+                top: 0,
+                backgroundPosition: "center",
+                height: "400px",
+                backgroundSize: "cover",
+                backgroundImage: "url(/images/bg.jpg)",
+              }}
+            >
+              <Box
+                sx={{
+                  position: "relative",
+                  height: "100%",
+                  width: "100%",
+                  background:
+                    "linear-gradient(180deg, rgba(30, 30, 40, 0.93) 0%, rgba(30, 30, 40, 0.96) 70%, rgba(30, 30, 40, 0.99) 80%, #1e1e28 100%)",
+                }}
+              />
+            </Box>
+
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 1,
+                height: "100%",
+                overflow: "auto",
+                "&::-webkit-scrollbar": {
+                  width: "4px",
+                },
+                "&::-webkit-scrollbar-track": {
+                  background: "rgba(30, 30, 40, 0.5)",
+                },
+                "&::-webkit-scrollbar-thumb": {
+                  background: colors.primary,
+                  borderRadius: "2px",
+                },
+                "&::-webkit-scrollbar-thumb:hover": {
+                  background: colors.primary,
+                },
+              }}
+            >
+              {children}
+            </Box>
+          </Box>
+
+          <MenuBar />
+        </Box>
       </Box>
-      <MenuBar />
     </Box>
   )
 }

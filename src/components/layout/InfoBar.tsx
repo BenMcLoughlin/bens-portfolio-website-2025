@@ -1,29 +1,16 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Box, Avatar, Typography, Divider, LinearProgress, List, ListItem, Button, CircularProgress } from "@mui/material"
+import { Box, Avatar, Divider, LinearProgress, List, ListItem, CircularProgress } from "@mui/material"
 import { styled } from "@mui/material/styles"
 import { colors } from "../../styles/theme"
 import { personalInfo, socialLinks, developerSkills, hardSkills, knowledgeList } from "../../content"
 import { getPersonalInfo, extractPersonalInfo } from "../../lib/contentful-api"
+import Text from "../shared/Text"
+import Button from "../shared/Button"
 
 const InfoBar = () => {
-  const [contentfulData, setContentfulData] = useState<{
-    firstName: string
-    lastName: string
-    name: string
-    title: string
-    subtitle: string
-    residence: string
-    city: string
-    age: number
-    avatar: string
-    bannerImage: string
-    typingTexts: string[]
-    bannerTitle: string
-    bannerSubtitle: string
-    cvDownloadUrl: string
-  } | null>(null)
+  const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null)
 
   useEffect(() => {
     async function fetchContentfulData() {
@@ -40,7 +27,8 @@ const InfoBar = () => {
     fetchContentfulData()
   }, [])
 
-  const displayData = contentfulData || personalInfo
+  // For now, use static data for display but keep contentful request running
+  const displayData = personalInfo
   return (
     <InfoBarContainer>
       <ProfileSection>
@@ -48,12 +36,12 @@ const InfoBar = () => {
           <StyledAvatar src={displayData.avatar} />
           <AvailableLamp />
         </Box>
-        <Typography variant="h5" color="textPrimary" gutterBottom sx={{ mb: 1, fontSize: "14px", fontWeight: 600 }}>
-          {displayData.name}
-        </Typography>
-        <Typography variant="body2" color="textSecondary" sx={{ fontSize: "11px" }}>
-          {displayData.title} <br />
-        </Typography>
+        <Text.HeadingSmall color="primary" align="center" sx={{ mb: 1 }}>
+          {displayData.name || "Ben McLoughlin"}
+        </Text.HeadingSmall>
+        <Text.LabelSubtle color="secondary" align="center">
+          {displayData.title || "Full Stack Developer"} <br />
+        </Text.LabelSubtle>
       </ProfileSection>
 
       <ScrollContent>
@@ -61,28 +49,16 @@ const InfoBar = () => {
         <Box sx={{ p: "15px 15px" }}>
           <List sx={{ p: 0 }}>
             <ListItem sx={{ p: 0, mb: 0.5, justifyContent: "space-between" }}>
-              <Typography variant="h6" sx={{ fontSize: "12px", fontWeight: 600 }}>
-                Residence:
-              </Typography>
-              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {displayData.residence}
-              </Typography>
+              <Text.LabelBold>Residence:</Text.LabelBold>
+              <Text.BodySmall color="primary">{displayData.residence || "Canada"}</Text.BodySmall>
             </ListItem>
             <ListItem sx={{ p: 0, mb: 0.5, justifyContent: "space-between" }}>
-              <Typography variant="h6" sx={{ fontSize: "12px", fontWeight: 600 }}>
-                City:
-              </Typography>
-              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {displayData.city}
-              </Typography>
+              <Text.LabelBold>City:</Text.LabelBold>
+              <Text.BodySmall color="primary">{displayData.city || "Kelowna"}</Text.BodySmall>
             </ListItem>
             <ListItem sx={{ p: 0, mb: 0.5, justifyContent: "space-between" }}>
-              <Typography variant="h6" sx={{ fontSize: "12px", fontWeight: 600 }}>
-                Age:
-              </Typography>
-              <Typography variant="body2" color="textSecondary" sx={{ fontSize: "12px" }}>
-                {displayData.age}
-              </Typography>
+              <Text.LabelBold>Age:</Text.LabelBold>
+              <Text.BodySmall color="primary">{displayData.age || 26}</Text.BodySmall>
             </ListItem>
           </List>
         </Box>
@@ -97,8 +73,8 @@ const InfoBar = () => {
                 <CircularProgress
                   variant="determinate"
                   value={skill.value}
-                  size={60}
-                  thickness={4}
+                  size={45}
+                  thickness={3}
                   sx={{
                     color: colors.primary,
                     "& .MuiCircularProgress-circle": {
@@ -109,8 +85,8 @@ const InfoBar = () => {
                 <CircularProgress
                   variant="determinate"
                   value={100}
-                  size={60}
-                  thickness={4}
+                  size={45}
+                  thickness={3}
                   sx={{
                     color: colors.contentBackground,
                     position: "absolute",
@@ -119,9 +95,7 @@ const InfoBar = () => {
                 />
                 <CircularProgressText>{skill.value}</CircularProgressText>
               </CircularProgressContainer>
-              <Typography variant="h6" sx={{ fontSize: "12px", fontWeight: 400 }}>
-                {skill.name}
-              </Typography>
+              <Text.BodySmall>{skill.name}</Text.BodySmall>
             </LanguageSkillItem>
           ))}
         </DeveloperSkillsContainer>
@@ -133,9 +107,8 @@ const InfoBar = () => {
           {hardSkills.map((skill) => (
             <Box key={skill.name} sx={{ mb: 2 }}>
               <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-                <Typography variant="h6" sx={{ fontSize: "12px", fontWeight: 400 }}>
-                  {skill.name}
-                </Typography>
+                <Text.BodySmall>{skill.name}</Text.BodySmall>
+                <Text.Percentage>{skill.value} %</Text.Percentage>
               </Box>
               <SkillBar variant="determinate" value={skill.value} />
             </Box>
@@ -155,22 +128,9 @@ const InfoBar = () => {
 
         {/* Download CV */}
         <Box sx={{ p: "15px 15px", textAlign: "center" }}>
-          <Button
-            variant="contained"
-            color="primary"
-            href={displayData.cvDownloadUrl}
-            download
-            sx={{
-              textTransform: "uppercase",
-              letterSpacing: "1.5px",
-              fontSize: "10px",
-              fontWeight: 600,
-              height: 40,
-              px: 3,
-            }}
-          >
+          <Button.Download href={displayData.cvDownloadUrl} download>
             Download CV
-          </Button>
+          </Button.Download>
         </Box>
       </ScrollContent>
 
@@ -209,13 +169,14 @@ const InfoBarContainer = styled(Box)(() => ({
   width: 290,
   minWidth: 290,
   backgroundColor: colors.sidebarBackground,
-  height: "100vh",
+  height: "calc(100vh - 30px)",
   position: "fixed",
-  left: 0,
-  top: 0,
+  left: 15,
+  top: 15,
   zIndex: 999,
   boxShadow: "0 3px 8px 0 rgba(15, 15, 20, 0.2)",
   transition: "0.55s ease-in-out",
+  borderRadius: "8px",
 }))
 
 const ProfileSection = styled(Box)(({ theme }) => ({
@@ -293,20 +254,25 @@ const CircularProgressContainer = styled(Box)({
   position: "relative",
   display: "inline-flex",
   width: "70%",
+  paddingLeft: "10%",
   margin: "0 auto 15px",
 })
 
-const CircularProgressText = styled(Typography)({
+const CircularProgressText = styled(Text.Percentage)({
   position: "absolute",
   top: "50%",
-  left: "50%",
+  left: "52%",
   transform: "translate(-50%, -50%)",
-  fontSize: "11px",
+  fontSize: "10px",
   color: colors.secondaryText,
+  fontWeight: 500,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
   "&::after": {
     content: "'%'",
-    position: "absolute",
-    right: -7,
+    fontSize: "8px",
+    marginLeft: "1px",
   },
 })
 
