@@ -25,7 +25,7 @@ const Button: React.FC<ButtonProps> = ({ children, variant = "primary", size = "
       case "primary":
         return {
           backgroundColor: colors.primary,
-          color: colors.primaryText,
+          color: colors.darkText,
           "&:hover": {
             backgroundColor: colors.primary,
             opacity: 0.9,
@@ -47,7 +47,7 @@ const Button: React.FC<ButtonProps> = ({ children, variant = "primary", size = "
           border: `1px solid ${colors.primary}`,
           "&:hover": {
             backgroundColor: colors.primary,
-            color: colors.primaryText,
+            color: colors.darkText,
           },
         }
       case "ghost":
@@ -56,13 +56,13 @@ const Button: React.FC<ButtonProps> = ({ children, variant = "primary", size = "
           color: colors.secondaryText,
           "&:hover": {
             backgroundColor: "rgba(255, 255, 255, 0.05)",
-            color: colors.primaryText,
+            color: colors.darkText,
           },
         }
       case "download":
         return {
           backgroundColor: colors.primary,
-          color: colors.primaryText,
+          color: colors.darkText,
           textTransform: "uppercase" as const,
           letterSpacing: "1.5px",
           fontSize: "10px",

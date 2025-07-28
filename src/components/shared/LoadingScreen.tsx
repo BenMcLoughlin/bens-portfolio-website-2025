@@ -13,7 +13,7 @@ interface LoadingScreenProps {
   name?: string
 }
 
-export default function LoadingScreen({ onComplete, duration = 2000, name = "Ben McLoughlin" }: LoadingScreenProps) {
+export default function LoadingScreen({ onComplete, duration = 1000, name = "Ben McLoughlin" }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0)
   const [isVisible, setIsVisible] = useState(true)
 
