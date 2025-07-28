@@ -45,7 +45,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }
 
   if (isLoading && typeof window !== "undefined" && window.location.pathname === "/") {
-    return <LoadingScreen onComplete={handleLoadingComplete} duration={2000} name="Ben McLoughlin" />
+    return <LoadingScreen onComplete={handleLoadingComplete} duration={1000} name="Ben McLoughlin" />
   }
 
   return (
