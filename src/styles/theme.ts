@@ -34,18 +34,45 @@ const gradients = {
   portfolioHover: `linear-gradient(159deg, rgba(45, 45, 58, 0.88) 0%, rgba(43, 43, 53, 0.88) 100%)`,
 }
 
+const breakpoints = {
+  values: {
+    xs: 0,
+    sm: 544,
+    md: 736,
+    lg: 960,
+    xl: 1168,
+  },
+}
+
+const contentMaxWidth = {
+  xs: "100%",
+  sm: "544px",
+  md: "736px",
+  lg: "960px",
+  xl: "1168px",
+}
+
 declare module "@mui/material/styles" {
   interface Theme {
     colors: typeof colors
     gradients: typeof gradients
+    custom: {
+      contentMaxWidth: typeof contentMaxWidth
+      breakpoints: typeof breakpoints.values
+    }
   }
   interface ThemeOptions {
     colors?: typeof colors
     gradients?: typeof gradients
+    custom?: {
+      contentMaxWidth?: typeof contentMaxWidth
+      breakpoints?: typeof breakpoints.values
+    }
   }
 }
 
 const theme = createTheme({
+  breakpoints,
   palette: {
     mode: "dark",
     primary: {
@@ -74,13 +101,25 @@ const theme = createTheme({
       900: colors.appBackground,
     },
   },
+  spacing: 8,
   typography: {
     fontFamily: "var(--font-poppins)",
     fontSize: 12,
     h1: {
-      fontSize: "52px",
+      fontSize: "2.5rem",
       fontWeight: 800,
       color: colors.primaryText,
+      "@media (max-width:736px)": {
+        fontSize: "2rem",
+      },
+    },
+    h2: {
+      fontSize: "2rem",
+      fontWeight: 700,
+      color: colors.primaryText,
+      "@media (max-width:736px)": {
+        fontSize: "1.75rem",
+      },
     },
     h4: {
       fontSize: "17px",
@@ -98,10 +137,13 @@ const theme = createTheme({
       color: colors.primaryText,
     },
     body1: {
-      fontSize: "12px",
+      fontSize: "1rem",
       fontWeight: 300,
       letterSpacing: "0.5px",
       color: colors.secondaryText,
+      "@media (max-width:736px)": {
+        fontSize: "0.875rem",
+      },
     },
     body2: {
       fontSize: "11px",
@@ -111,6 +153,10 @@ const theme = createTheme({
   },
   colors,
   gradients,
+  custom: {
+    contentMaxWidth,
+    breakpoints: breakpoints.values,
+  },
   components: {
     MuiButton: {
       styleOverrides: {
@@ -120,6 +166,10 @@ const theme = createTheme({
           letterSpacing: "1.5px",
           boxShadow: "0 1px 4px 0 rgba(15, 15, 20, 0.1)",
           transition: "0.4s ease-in-out",
+          minHeight: 44,
+          "@media (min-width: 960px)": {
+            minHeight: 36,
+          },
           "&:hover": {
             transform: "translateY(-2px)",
           },
@@ -146,11 +196,16 @@ const theme = createTheme({
     MuiContainer: {
       styleOverrides: {
         root: {
-          paddingLeft: "30px",
-          paddingRight: "30px",
-          "@media (max-width: 920px)": {
-            paddingLeft: "15px",
-            paddingRight: "15px",
+          maxWidth: "none !important",
+          paddingLeft: 16,
+          paddingRight: 16,
+          "@media (min-width: 544px)": {
+            paddingLeft: 24,
+            paddingRight: 24,
+          },
+          "@media (min-width: 960px)": {
+            paddingLeft: 32,
+            paddingRight: 32,
           },
         },
       },

@@ -202,14 +202,14 @@ const FilterLink = styled(Button)<{ active?: boolean }>(({ active }) => ({
   position: "relative",
 }))
 
-const PortfolioGrid = styled(Box)({
+const PortfolioGrid = styled(Box)(({ theme }) => ({
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
   gap: 30,
-  "@media (min-width: 768px)": {
+  [theme.breakpoints.up("md")]: {
     gridTemplateColumns: "repeat(2, 1fr)",
   },
-})
+}))
 
 const PortfolioItem = styled(Card)({
   background: "transparent",

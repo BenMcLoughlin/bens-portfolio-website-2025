@@ -2,20 +2,22 @@
 
 import React, { useState, useEffect } from "react"
 import { Box } from "@mui/material"
+import { useTheme } from "@mui/material/styles"
 import InfoBar from "./InfoBar"
 import MenuBar from "./MenuBar"
 import LoadingScreen from "../shared/LoadingScreen"
 import { getPersonalInfo, extractPersonalInfo } from "../../lib/contentful-api"
 import { colors } from "../../styles/theme"
+import { Responsive } from "../responsive"
 
 interface LayoutProps {
   children: React.ReactNode
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
+  const theme = useTheme()
   const [isLoading, setIsLoading] = useState(true)
   const [isMounted, setIsMounted] = useState(false)
-  const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null)
 
   const handleLoadingComplete = () => {
     setIsLoading(false)
@@ -30,8 +32,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       try {
         const data = await getPersonalInfo()
         if (data) {
-          const extracted = extractPersonalInfo(data)
-          setContentfulData(extracted)
+          extractPersonalInfo(data)
         }
       } catch (error) {
         console.error("Error fetching Contentful data:", error)
@@ -80,7 +81,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             height: "100%",
           }}
         >
-          <InfoBar />
+          <Responsive min="lg">
+            <InfoBar />
+          </Responsive>
 
           <Box
             component="main"
@@ -92,7 +95,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               paddingLeft: "320px", // 290px InfoBar width + 15px margin + 15px spacing
               paddingRight: "80px",
               transition: "0.55s ease-in-out",
-              "@media (max-width: 920px)": {
+              [theme.breakpoints.down("lg")]: {
                 paddingLeft: 0,
                 paddingRight: 0,
                 paddingTop: "70px",
