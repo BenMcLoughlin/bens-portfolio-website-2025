@@ -8,6 +8,7 @@ import { personalInfo } from "../../content"
 import { colors } from "../../styles/theme"
 import Text from "../shared/Text"
 import Button from "../shared/Button"
+import { Responsive } from "../responsive"
 
 interface BannerProps {
   className?: string
@@ -91,10 +92,12 @@ const Banner: React.FC<BannerProps> = ({ className }) => {
           </motion.div>
         </BannerTitle>
 
-        {/* Photo */}
-        <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 0.8 }}>
-          <BannerPhoto src={personalInfo.bannerImage} alt={personalInfo.name} />
-        </motion.div>
+        {/* Photo - Only show on large screens */}
+        <Responsive min="xl">
+          <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 0.8 }}>
+            <BannerPhoto src={personalInfo.bannerImage} alt={personalInfo.name} />
+          </motion.div>
+        </Responsive>
       </BannerContent>
     </BannerContainer>
   )
@@ -127,7 +130,7 @@ const BannerContainer = styled(Box)(() => ({
   },
 }))
 
-const BannerContent = styled(Box)({
+const BannerContent = styled(Box)(({ theme }) => ({
   position: "relative",
   zIndex: 1,
   display: "flex",
@@ -136,36 +139,39 @@ const BannerContent = styled(Box)({
   width: "100%",
   maxWidth: "1200px",
   padding: "0 60px",
-  "@media (max-width: 1200px)": {
+  [theme.breakpoints.down("xl")]: {
     padding: "0 40px",
   },
-  "@media (max-width: 768px)": {
+  [theme.breakpoints.down("md")]: {
     padding: "0 20px",
     flexDirection: "column",
     justifyContent: "center",
     textAlign: "center",
   },
-})
+}))
 
-const BannerTitle = styled(Box)({
+const BannerTitle = styled(Box)(({ theme }) => ({
   flex: 1,
   maxWidth: "600px",
-  "@media (max-width: 768px)": {
+  [theme.breakpoints.down("lg")]: {
     maxWidth: "100%",
-    marginBottom: "40px",
+    marginBottom: 0,
   },
-})
+  [theme.breakpoints.down("md")]: {
+    textAlign: "center",
+  },
+}))
 
-const CodeText = styled(Typography)({
+const CodeText = styled(Typography)(({ theme }) => ({
   fontSize: "18px",
   fontFamily: '"Courier New", monospace',
   fontWeight: 900,
   color: colors.secondaryText,
   lineHeight: 1.6,
-  "@media (max-width: 768px)": {
+  [theme.breakpoints.down("md")]: {
     fontSize: "16px",
   },
-})
+}))
 
 const CodeTag = styled("i")({
   color: colors.primary,
@@ -192,17 +198,17 @@ const ButtonsFrame = styled(Box)({
   marginTop: "30px",
 })
 
-const BannerPhoto = styled("img")({
+const BannerPhoto = styled("img")(({ theme }) => ({
   width: "300px",
   height: "auto",
   maxWidth: "100%",
-  "@media (max-width: 1200px)": {
+  [theme.breakpoints.down("xl")]: {
     width: "270px",
   },
-  "@media (max-width: 768px)": {
+  [theme.breakpoints.down("md")]: {
     width: "220px",
   },
-  "@media (max-width: 480px)": {
+  [theme.breakpoints.down("sm")]: {
     width: "180px",
   },
-})
+}))
