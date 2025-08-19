@@ -26,7 +26,7 @@ const InfoBar = () => {
     }
     fetchContentfulData()
   }, [])
-
+  console.log(contentfulData)
   // For now, use static data for display but keep contentful request running
   const displayData = personalInfo
   return (
@@ -171,8 +171,6 @@ const InfoBarContainer = styled(Box)(() => ({
   backgroundColor: colors.sidebarBackground,
   height: "calc(100vh - 30px)",
   position: "fixed",
-  left: 15,
-  top: 15,
   zIndex: 999,
   boxShadow: "0 3px 8px 0 rgba(15, 15, 20, 0.2)",
   transition: "0.55s ease-in-out",

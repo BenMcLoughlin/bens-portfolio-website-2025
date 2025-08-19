@@ -1,297 +1,319 @@
 "use client"
 
-import React, { useState } from "react"
+import React from "react"
 import { Box } from "@mui/material"
 import { styled } from "@mui/material/styles"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { colors } from "../../styles/theme"
 
-const MenuBar = () => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [activeLanguage, setActiveLanguage] = useState<"en" | "fr">("en")
+type Lang = "en" | "fr"
+
+interface MenuBarProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  lang?: Lang
+  onLangChange?: (lang: Lang) => void
+}
+
+const menuItems = [
+  { label: "HOME", href: "/" },
+  {
+    label: "PORTFOLIO",
+    href: "/portfolio",
+    hasSubmenu: true,
+    sub: [
+      { label: "2 column", href: "/portfolio-2-col" },
+      { label: "3 column", href: "/portfolio-3-col" },
+    ],
+  },
+  { label: "HISTORY", href: "/history" },
+  { label: "CONTACT", href: "/contact" },
+  {
+    label: "BLOG",
+    href: "/blog",
+    hasSubmenu: true,
+    sub: [
+      { label: "2 column", href: "/blog-2-col" },
+      { label: "3 column", href: "/blog-3-col" },
+      { label: "Publication", href: "/blog-post" },
+    ],
+  },
+  { label: "ONEPAGE", href: "/onepage" },
+]
+
+export default function MenuBar({ open, onOpenChange, lang = "en", onLangChange }: MenuBarProps) {
   const pathname = usePathname()
+  const currentTitle = menuItems.find((i) => i.href === pathname)?.label ?? "HOME"
 
-  const menuItems = [
-    { label: "HOME", href: "/" },
-    { label: "PORTFOLIO", href: "/portfolio", hasSubmenu: true },
-    { label: "HISTORY", href: "/history" },
-    { label: "CONTACT", href: "/contact" },
-    { label: "BLOG", href: "/blog", hasSubmenu: true },
-    { label: "ONEPAGE", href: "/onepage" },
-  ]
-
-  const getPageTitle = () => {
-    const currentItem = menuItems.find((item) => item.href === pathname)
-    return currentItem?.label || "HOME"
-  }
-
-  // Close menu when clicking outside or on menu item
-  const handleMenuItemClick = () => {
-    setIsOpen(false)
-  }
+  const setLang = (l: Lang) => (onLangChange ? onLangChange(l) : undefined)
 
   return (
-    <MenuBarContainer>
-      <BurgerButton onClick={() => setIsOpen(!isOpen)} isOpen={isOpen}>
-        {!isOpen && (
-          <>
-            <span />
-            <span />
-            <span />
-          </>
-        )}
-      </BurgerButton>
+    <Rail data-open={open}>
+      <Header>
+        <Burger aria-label={open ? "Close menu" : "Open menu"} data-active={!open ? "" : undefined} onClick={() => onOpenChange(!open)}>
+          <span />
+        </Burger>
+      </Header>
 
-      {/* Current Page Title */}
-      <CurrentPageTitle isOpen={isOpen}>{getPageTitle()}</CurrentPageTitle>
+      {/* vertical page title (hidden when open) */}
+      <CurrentPage data-hidden={open ? "" : undefined}>{currentTitle}</CurrentPage>
 
-      {/* Full Screen Overlay */}
-      {isOpen && <MenuOverlay onClick={() => setIsOpen(false)} />}
+      <ScrollFrame>
+        <Nav>
+          <List data-animate={open ? "" : undefined}>
+            {menuItems.map((item, idx) => (
+              <Item
+                key={item.label}
+                data-has-children={item.hasSubmenu ? "" : undefined}
+                style={{ ["--delay" as any]: `${0.05 + idx * 0.05}s` }}
+              >
+                <Link href={item.href} style={{ textDecoration: "none" }}>
+                  <ItemLink data-current={pathname === item.href ? "" : undefined}>{item.label}</ItemLink>
+                </Link>
 
-      <MenuContent open={isOpen} isActive={isOpen}>
-        <MenuFrame>
-          <MenuHeader>
-            <CloseButton onClick={() => setIsOpen(false)}>×</CloseButton>
-          </MenuHeader>
+                {item.sub?.length ? (
+                  <SubList>
+                    {item.sub.map((s, sidx) => (
+                      <SubItem key={s.label} style={{ ["--sdelay" as any]: `${0.05 + sidx * 0.04}s` }}>
+                        <Link href={s.href} style={{ textDecoration: "none" }}>
+                          <SubLink>{s.label}</SubLink>
+                        </Link>
+                      </SubItem>
+                    ))}
+                  </SubList>
+                ) : null}
+              </Item>
+            ))}
+          </List>
+        </Nav>
 
-          <MenuNavigation>
-            <MainMenu>
-              {menuItems.map((item, index) => (
-                <MenuItem key={item.href} index={index} isActive={isOpen} hasSubmenu={item.hasSubmenu}>
-                  <Link href={item.href} onClick={handleMenuItemClick}>
-                    <MenuItemLink isCurrent={pathname === item.href}>{item.label}</MenuItemLink>
-                  </Link>
-                </MenuItem>
-              ))}
-            </MainMenu>
-          </MenuNavigation>
-
-          <LanguageChange>
-            <LanguageItem isActive={activeLanguage === "fr"}>
-              <LanguageLink isActive={activeLanguage === "fr"} onClick={() => setActiveLanguage("fr")}>
-                FR
-              </LanguageLink>
-            </LanguageItem>
-            <LanguageItem isActive={activeLanguage === "en"}>
-              <LanguageLink isActive={activeLanguage === "en"} onClick={() => setActiveLanguage("en")}>
-                EN
-              </LanguageLink>
-            </LanguageItem>
-          </LanguageChange>
-        </MenuFrame>
-      </MenuContent>
-    </MenuBarContainer>
+        <LangBlock>
+          <LangDot data-active={lang === "fr" ? "" : undefined} onClick={() => setLang && setLang("fr")}>
+            FR
+          </LangDot>
+          <LangDot data-active={lang === "en" ? "" : undefined} onClick={() => setLang && setLang("en")}>
+            EN
+          </LangDot>
+        </LangBlock>
+      </ScrollFrame>
+    </Rail>
   )
 }
 
-export default MenuBar
+/* =========================
+   Rail
+   ========================= */
 
-// ---------------------------STYLED COMPONENTS-------------------------------------------//
-
-const MenuBarContainer = styled(Box)({
-  position: "fixed",
-  top: 0,
-  right: 0,
-  zIndex: 9999,
-})
-
-const BurgerButton = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
-  width: 80,
-  height: 80,
-  backgroundColor: colors.sidebarBackground,
-  display: isOpen ? "none" : "flex",
+const Rail = styled(Box)(({ theme }) => ({
+  height: "95dvh",
+  display: "flex",
   flexDirection: "column",
+  position: "relative",
+  background: colors.sidebarBackground,
+  boxShadow: "0 3px 8px rgba(15,15,20,0.2)",
+  overflow: "hidden",
+  // when open, the parent Layout widens the grid track; here we just animate internals
+  transition: "background 250ms ease",
+}))
+
+const Header = styled(Box)({
+  height: 80,
+  display: "flex",
   alignItems: "center",
   justifyContent: "center",
+  background: colors.cardBackground,
+  position: "relative",
+})
+
+const Burger = styled(Box)({
+  width: 60,
+  height: 60,
+  display: "grid",
+  placeItems: "center",
   cursor: "pointer",
-  transition: "0.4s ease-in-out",
-  "& span": {
-    width: 20,
+  background: colors.cardBackground,
+  position: "absolute",
+  top: 10,
+  right: 10,
+
+  "& span, & span::before, & span::after": {
+    content: '""',
+    display: "block",
+    width: 18,
     height: 2,
     background: colors.secondaryText,
-    margin: "4px auto",
-    transition: "0.4s ease-in-out",
+    borderRadius: 1,
+    transition: "transform .25s ease, background .25s ease, opacity .25s ease",
+    position: "relative" as const,
   },
-  "&:hover span": {
+  "& span::before": { position: "absolute", top: -6 },
+  "& span::after": { position: "absolute", top: 6 },
+
+  "&:hover span, &:hover span::before, &:hover span::after": {
     background: colors.primaryText,
   },
-}))
 
-const CurrentPageTitle = styled(Box)<{ isOpen: boolean }>(({ theme, isOpen }) => ({
-  position: "fixed",
+  "&[data-active]": {
+    position: "static",
+  },
+
+  "&[data-active] span": { transform: "rotate(0deg)" }, // closed → hamburger
+  "&:not([data-active]) span": { transform: "rotate(45deg)" }, // open → X
+  "&:not([data-active]) span::before": { transform: "translateY(6px) rotate(-90deg)" },
+  "&:not([data-active]) span::after": { transform: "translateY(-6px) rotate(-90deg)" },
+})
+
+const CurrentPage = styled(Box)({
+  position: "absolute",
   top: 200,
-  right: -62,
+  left: -62,
   width: 200,
   transform: "rotate(90deg)",
-  color: colors.primaryText,
   textTransform: "uppercase",
-  fontSize: theme.typography.body2.fontSize,
+  fontSize: 11,
   letterSpacing: "1px",
-  fontWeight: theme.typography.h5.fontWeight,
-  fontFamily: theme.typography.fontFamily,
-  transition: "0.4s ease-in-out",
-  opacity: isOpen ? 0 : 1,
-  zIndex: 9998,
-}))
-
-const MenuOverlay = styled(Box)({
-  position: "fixed",
-  top: 0,
-  left: 0,
-  width: "100vw",
-  height: "100vh",
-  backgroundColor: "rgba(0, 0, 0, 0.5)",
-  zIndex: 9997,
+  fontWeight: 600,
+  color: colors.primaryText,
+  opacity: 1,
+  transition: "opacity .25s ease",
+  "&[data-hidden]": { opacity: 0 },
 })
 
-const MenuContent = styled(Box)<{ open: boolean; isActive: boolean }>(({ open, isActive }) => ({
-  position: "fixed",
-  top: 0,
-  right: open ? 0 : "-100%",
-  width: "100%",
-  maxWidth: 250,
-  height: "100vh",
-  backgroundColor: colors.sidebarBackground,
-  transition: "0.4s ease-in-out",
-  zIndex: 9998,
-  boxShadow: "0 3px 8px 0 rgba(15, 15, 20, 0.2)",
-}))
+/* =========================
+   Scrollable frame + nav
+   ========================= */
 
-const MenuFrame = styled(Box)({
+const ScrollFrame = styled(Box)({
+  position: "relative",
+  flex: 1,
+  overflow: "hidden",
+})
+
+const Nav = styled("nav")({
+  position: "relative",
   height: "100%",
   display: "flex",
-  flexDirection: "column",
-  position: "relative",
-})
-
-const MenuHeader = styled(Box)({
-  background: "linear-gradient(159deg, rgba(37,37,50,0.98) 0%, rgba(35,35,45,0.98) 100%)",
-  boxShadow: "0 1px 4px 0 rgba(15,15,20,0.1)",
-  height: 80,
-  position: "relative",
-})
-
-const CloseButton = styled(Box)({
-  position: "absolute",
-  top: 30,
-  left: 30,
-  width: 40,
-  height: 40,
-  display: "flex",
   alignItems: "center",
-  justifyContent: "center",
-  cursor: "pointer",
-  fontSize: "24px",
-  color: colors.primaryText,
-  transition: "0.3s ease-in-out",
-  "&:hover": {
-    color: colors.primary,
-    transform: "scale(1.1)",
-  },
 })
 
-const MenuNavigation = styled(Box)({
-  flex: 1,
-  display: "flex",
-  alignItems: "space-between",
-  paddingTop: 20,
-  paddingLeft: 50,
-  paddingRight: 50,
-})
-
-const MainMenu = styled(Box)({
+const List = styled("ul")({
   width: "100%",
   padding: 0,
   margin: "0 0 60px",
+  listStyle: "none",
+  // animate items only when rail is open
+  "&[data-animate] li": {
+    opacity: 1,
+    transform: "translateX(0)",
+  },
 })
 
-const MenuItem = styled(Box)<{ index: number; isActive: boolean; hasSubmenu?: boolean }>(({ index, isActive, hasSubmenu }) => ({
+const Item = styled("li")({
   width: "100%",
-  listStyleType: "none",
-  opacity: isActive ? 1 : 0,
-  transform: isActive ? "translateX(0)" : "translateX(60px)",
-  transition: "0.6s ease-in-out",
-  transitionDelay: `${0.05 + index * 0.05}s`,
   position: "relative",
+  opacity: 0,
+  transform: "translateX(60px)",
+  transition: "transform .45s ease, opacity .45s ease",
+  transitionDelay: "var(--delay, 0s)",
+  // arrow for items with children
+  "&[data-has-children]::after": {
+    content: '"›"',
+    position: "absolute",
+    right: 30,
+    top: 6,
+    fontSize: 9,
+    color: colors.secondaryText,
+    transform: "translateX(5px)",
+    transition: "transform .25s ease",
+  },
+  "&:hover[data-has-children]::after": { transform: "rotate(90deg)" },
+})
 
-  ...(hasSubmenu && {
-    "&::after": {
-      content: '"›"',
-      position: "absolute",
-      fontSize: "9px",
-      top: 6,
-      right: 30,
-      color: colors.secondaryText,
-      transition: "0.4s ease-in-out",
-      transform: "translateX(5px)",
-    },
-  }),
-}))
-
-const MenuItemLink = styled(Box)<{ isCurrent: boolean }>(({ theme, isCurrent }) => ({
-  padding: "7px 30px",
+const ItemLink = styled("span")({
   display: "inline-block",
   width: "100%",
+  padding: "7px 30px",
   textTransform: "uppercase",
-  fontSize: theme.typography.h4.fontSize,
   letterSpacing: "1px",
-  fontWeight: theme.typography.h5.fontWeight,
-  fontFamily: theme.typography.fontFamily,
+  fontSize: 12,
+  fontWeight: 600,
   color: colors.secondaryText,
-  transition: "0.3s ease-in-out",
-  textDecoration: "none",
+  transition: "color .2s ease, text-shadow .2s ease",
   cursor: "pointer",
+  "&:hover": { color: colors.primaryText, textShadow: `0 0 10px ${colors.primary}` },
+  "&[data-current]": { color: colors.primaryText, textShadow: `0 0 10px ${colors.primary}` },
+})
 
-  "&:hover": {
-    color: colors.primaryText,
-    textShadow: `0 0 10px ${colors.primary}`,
-  },
-  ...(isCurrent && {
-    color: `${colors.primaryText} !important`,
-    textShadow: `0 0 10px ${colors.primary}`,
-  }),
-}))
+/* Submenu (collapsed by default; expand on hover of parent) */
+const SubList = styled("ul")({
+  paddingLeft: 0,
+  margin: 0,
+  width: "100%",
+  listStyle: "none",
+  overflow: "hidden",
+  pointerEvents: "none",
+  background: colors.cardBackground,
+  filter: "brightness(95%)",
+  maxHeight: 0,
+  boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)",
+  transition: "max-height .6s ease",
+  [`${Item}:hover &`]: { maxHeight: 500, pointerEvents: "auto" },
+})
 
-const LanguageChange = styled(Box)({
+const SubItem = styled("li")({
+  opacity: 1,
+  transition: "opacity .4s ease",
+  transitionDelay: "var(--sdelay, 0s)",
+})
+
+const SubLink = styled("span")({
+  display: "inline-block",
+  width: "100%",
+  padding: "7px 30px",
+  textTransform: "uppercase",
+  letterSpacing: "1px",
+  fontSize: 11,
+  color: colors.secondaryText,
+  transition: "color .2s ease, text-shadow .2s ease",
+  cursor: "pointer",
+  "&:hover": { color: colors.primaryText, textShadow: `0 0 10px ${colors.primary}` },
+})
+
+/* =========================
+   Language (absolute bottom)
+   ========================= */
+
+const LangBlock = styled("ul")({
   position: "absolute",
   bottom: 0,
   left: 0,
   width: "100%",
-  background: "linear-gradient(159deg, rgba(37,37,50,0.98) 0%, rgba(35,35,45,0.98) 100%)",
-  boxShadow: "0 1px 4px 0 rgba(15,15,20,0.1)",
   padding: "30px 26px",
   margin: 0,
-  display: "flex",
-  flexDirection: "column",
-  gap: 10,
+  listStyle: "none",
+  background: colors.cardBackground,
+  boxShadow: "0 -1px 4px rgba(15,15,20,0.1)",
 })
 
-const LanguageItem = styled(Box)<{ isActive: boolean }>(({ theme, isActive }) => ({
-  listStyleType: "none",
-  boxShadow: `inset 0 3px 8px 0 rgba(15, 15, 20, 0.2)`,
-  backgroundColor: isActive ? colors.primary : colors.contentBackground,
-  fontSize: theme.typography.body2.fontSize,
-  borderRadius: "50%",
+const LangDot = styled("li")({
   height: 25,
   width: 25,
-
-  ...(isActive && {
-    boxShadow: "0 3px 8px 0 rgba(15, 15, 20, 0.2)",
-  }),
-}))
-
-const LanguageLink = styled(Box)<{ isActive?: boolean }>(({ theme, isActive }) => ({
-  textTransform: "uppercase",
-  height: "100%",
-  width: "100%",
-  fontWeight: theme.typography.h5.fontWeight,
-  fontFamily: theme.typography.fontFamily,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  lineHeight: "25px",
-  transition: "0.4s ease-in-out",
+  borderRadius: "50%",
+  marginBottom: 10,
+  display: "grid",
+  placeItems: "center",
+  fontSize: 10,
+  fontWeight: 600,
+  background: colors.contentBackground,
+  boxShadow: "inset 0 3px 8px rgba(15,15,20,0.2)",
+  color: colors.primaryText,
   cursor: "pointer",
-  color: isActive ? colors.contentBackground : colors.primaryText,
-}))
+  transition: "all .25s ease",
+  "&[data-active]": {
+    background: colors.primary,
+    color: colors.contentBackground,
+    boxShadow: "0 3px 8px rgba(15,15,20,0.2)",
+  },
+  "&:last-child": { marginBottom: 0 },
+})
