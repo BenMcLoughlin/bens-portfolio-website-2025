@@ -14,7 +14,7 @@ interface BannerProps {
   className?: string
 }
 
-const Banner: React.FC<BannerProps> = ({ className }) => {
+export const Banner: React.FC<BannerProps> = ({ className }) => {
   const [typedText, setTypedText] = useState("")
   const [textIndex, setTextIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
@@ -102,8 +102,6 @@ const Banner: React.FC<BannerProps> = ({ className }) => {
     </BannerContainer>
   )
 }
-
-export default Banner
 
 // ---------------------------STYLED COMPONENTS-------------------------------------------//
 

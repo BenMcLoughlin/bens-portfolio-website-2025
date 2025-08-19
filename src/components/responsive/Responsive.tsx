@@ -1,5 +1,5 @@
 import React from "react"
-import { useBreakpoints } from "../../utils/breakpoints"
+import { useBreakpoints } from "@/utils/breakpoints"
 
 interface ResponsiveProps {
   children: React.ReactNode
