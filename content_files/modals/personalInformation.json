@@ -1,32 +1,32 @@
 {
-  "contentTypes": [
-    {
-      "sys": {
-        "id": "personalInformation"
-      },
-      "name": "Personal Information",
-      "description": "Basic personal details for the portfolio site",
-      "displayField": "firstName",
-      "fields": [
-        { "id": "firstName", "name": "First Name", "type": "Symbol", "required": true },
-        { "id": "lastName", "name": "Last Name", "type": "Symbol", "required": true },
-        { "id": "title", "name": "Title", "type": "Symbol" },
-        { "id": "subtitle", "name": "Subtitle", "type": "Symbol" },
-        { "id": "residence", "name": "Residence", "type": "Symbol" },
-        { "id": "city", "name": "City", "type": "Symbol" },
-        { "id": "age", "name": "Age", "type": "Integer" },
-        { "id": "avatar", "name": "Avatar", "type": "Link", "linkType": "Asset" },
-        { "id": "bannerImage", "name": "Banner Image", "type": "Link", "linkType": "Asset" },
+    "contentTypes": [
         {
-          "id": "typingTexts",
-          "name": "Typing Texts",
-          "type": "Array",
-          "items": { "type": "Symbol" }
-        },
-        { "id": "bannerTitle", "name": "Banner Title", "type": "Symbol" },
-        { "id": "bannerSubtitle", "name": "Banner Subtitle", "type": "Symbol" },
-        { "id": "cvFile", "name": "CV File", "type": "Link", "linkType": "Asset" }
-      ]
-    }
-  ]
+            "sys": {
+                "id": "personalInformation"
+            },
+            "name": "Personal Information",
+            "description": "Basic personal details for the portfolio site",
+            "displayField": "firstName",
+            "fields": [
+                { "id": "firstName", "name": "First Name", "type": "Symbol", "required": true },
+                { "id": "lastName", "name": "Last Name", "type": "Symbol", "required": true },
+                { "id": "title", "name": "Title", "type": "Symbol" },
+                { "id": "subtitle", "name": "Subtitle", "type": "Symbol" },
+                { "id": "residence", "name": "Residence", "type": "Symbol" },
+                { "id": "city", "name": "City", "type": "Symbol" },
+                { "id": "age", "name": "Age", "type": "Integer" },
+                { "id": "avatar", "name": "Avatar", "type": "Link", "linkType": "Asset" },
+                { "id": "bannerImage", "name": "Banner Image", "type": "Link", "linkType": "Asset" },
+                {
+                    "id": "typingTexts",
+                    "name": "Typing Texts",
+                    "type": "Array",
+                    "items": { "type": "Symbol" }
+                },
+                { "id": "bannerTitle", "name": "Banner Title", "type": "Symbol" },
+                { "id": "bannerSubtitle", "name": "Banner Subtitle", "type": "Symbol" },
+                { "id": "cvFile", "name": "CV File", "type": "Link", "linkType": "Asset" }
+            ]
+        }
+    ]
 }

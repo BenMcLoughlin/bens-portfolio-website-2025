@@ -1,22 +1,22 @@
-import { Entry, Asset, EntrySkeletonType } from "contentful"
+import { Entry, Asset, EntrySkeletonType } from 'contentful';
 
 export interface PersonalInformationSkeleton extends EntrySkeletonType {
-  contentTypeId: "personalInformation"
-  fields: {
-    firstName: string
-    lastName: string
-    title: string
-    subtitle: string
-    residence: string
-    city: string
-    age: number
-    avatar: Asset
-    bannerImage: Asset
-    typingTexts: string[]
-    bannerTitle: string
-    bannerSubtitle: string
-    cvFile: Asset
-  }
+    contentTypeId: 'personalInformation';
+    fields: {
+        firstName: string;
+        lastName: string;
+        title: string;
+        subtitle: string;
+        residence: string;
+        city: string;
+        age: number;
+        avatar: Asset;
+        bannerImage: Asset;
+        typingTexts: string[];
+        bannerTitle: string;
+        bannerSubtitle: string;
+        cvFile: Asset;
+    };
 }
 
-export type PersonalInformationEntry = Entry<PersonalInformationSkeleton>
+export type PersonalInformationEntry = Entry<PersonalInformationSkeleton>;

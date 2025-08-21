@@ -1,36 +1,36 @@
 {
-  "contentTypes": [
-    {
-      "sys": { "id": "socialLink" },
-      "name": "Social Link",
-      "description": "Links to social profiles like GitHub, LinkedIn, etc.",
-      "displayField": "name",
-      "fields": [
+    "contentTypes": [
         {
-          "id": "name",
-          "name": "Name",
-          "type": "Symbol",
-          "required": true
-        },
-        {
-          "id": "url",
-          "name": "URL",
-          "type": "Symbol",
-          "required": true
-        },
-        {
-          "id": "icon",
-          "name": "Icon",
-          "type": "Symbol",
-          "required": false
-        },
-        {
-          "id": "order",
-          "name": "Order",
-          "type": "Integer",
-          "required": false
+            "sys": { "id": "socialLink" },
+            "name": "Social Link",
+            "description": "Links to social profiles like GitHub, LinkedIn, etc.",
+            "displayField": "name",
+            "fields": [
+                {
+                    "id": "name",
+                    "name": "Name",
+                    "type": "Symbol",
+                    "required": true
+                },
+                {
+                    "id": "url",
+                    "name": "URL",
+                    "type": "Symbol",
+                    "required": true
+                },
+                {
+                    "id": "icon",
+                    "name": "Icon",
+                    "type": "Symbol",
+                    "required": false
+                },
+                {
+                    "id": "order",
+                    "name": "Order",
+                    "type": "Integer",
+                    "required": false
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }
