@@ -1,20 +1,20 @@
 // Personal Information
-export * from "./personalInfo"
+export * from './personalInfo';
 
 // Contact Information
-export * from "./contactInfo"
+export * from './contactInfo';
 
 // Projects
-export * from "./projects"
+export * from './projects';
 
 // Skills
-export * from "./skills"
+export * from './skills';
 
 // Services
-export * from "./services"
+export * from './services';
 
 // Testimonials
-export * from "./testimonials"
+export * from './testimonials';
 
 // Experience & Education
-export * from "./experience"
+export * from './experience';

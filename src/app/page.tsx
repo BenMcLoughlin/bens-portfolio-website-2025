@@ -1,8 +1,8 @@
-"use client"
+'use client';
 
-import React from "react"
-import Home from "@/app/home/page"
+import React from 'react';
+import Home from '@/app/home/page';
 
 export default function Landing() {
-  return <Home />
+    return <Home />;
 }

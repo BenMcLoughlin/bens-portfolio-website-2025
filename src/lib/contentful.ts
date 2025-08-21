@@ -1,15 +1,15 @@
-import { createClient } from "contentful"
+import { createClient } from 'contentful';
 
 const client = createClient({
-  space: process.env.CONTENTFUL_SPACE_ID!,
-  accessToken: process.env.CONTENTFUL_ACCESS_TOKEN!,
-})
+    space: process.env.CONTENTFUL_SPACE_ID!,
+    accessToken: process.env.CONTENTFUL_ACCESS_TOKEN!
+});
 
 const previewClient = createClient({
-  space: process.env.CONTENTFUL_SPACE_ID!,
-  accessToken: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN!,
-  host: "preview.contentful.com",
-})
+    space: process.env.CONTENTFUL_SPACE_ID!,
+    accessToken: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN!,
+    host: 'preview.contentful.com'
+});
 
-export { client, previewClient }
-export default client
+export { client, previewClient };
+export default client;

@@ -42,7 +42,7 @@ index 41bf86d..ef894ff 100644
 +++ b/src/components/layout/InfoBar.tsx
 @@ -1,29 +1,16 @@
  "use client"
- 
+
  import React, { useState, useEffect } from "react"
 -import { Box, Avatar, Typography, Divider, LinearProgress, List, ListItem, Button, CircularProgress } from "@mui/material"
 +import { Box, Avatar, Divider, LinearProgress, List, ListItem, CircularProgress } from "@mui/material"
@@ -52,7 +52,7 @@ index 41bf86d..ef894ff 100644
  import { getPersonalInfo, extractPersonalInfo } from "../../lib/contentful-api"
 +import Text from "../shared/Text"
 +import Button from "../shared/Button"
- 
+
  const InfoBar = () => {
 -  const [contentfulData, setContentfulData] = useState<{
 -    firstName: string
@@ -71,13 +71,13 @@ index 41bf86d..ef894ff 100644
 -    cvDownloadUrl: string
 -  } | null>(null)
 +  const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null)
- 
+
    useEffect(() => {
      async function fetchContentfulData() {
 @@ -40,7 +27,8 @@ const InfoBar = () => {
      fetchContentfulData()
    }, [])
- 
+
 -  const displayData = contentfulData || personalInfo
 +  // For now, use static data for display but keep contentful request running
 +  const displayData = personalInfo
@@ -101,7 +101,7 @@ index 41bf86d..ef894ff 100644
 +          {displayData.title || "Full Stack Developer"} <br />
 +        </Text.LabelSubtle>
        </ProfileSection>
- 
+
        <ScrollContent>
 @@ -61,28 +49,16 @@ const InfoBar = () => {
          <Box sx={{ p: "15px 15px" }}>
@@ -184,7 +184,7 @@ index 41bf86d..ef894ff 100644
                <SkillBar variant="determinate" value={skill.value} />
              </Box>
 @@ -155,22 +128,9 @@ const InfoBar = () => {
- 
+
          {/* Download CV */}
          <Box sx={{ p: "15px 15px", textAlign: "center" }}>
 -          <Button
@@ -207,7 +207,7 @@ index 41bf86d..ef894ff 100644
 +          </Button.Download>
          </Box>
        </ScrollContent>
- 
+
 @@ -209,13 +169,14 @@ const InfoBarContainer = styled(Box)(() => ({
    width: 290,
    minWidth: 290,
@@ -224,7 +224,7 @@ index 41bf86d..ef894ff 100644
    transition: "0.55s ease-in-out",
 +  borderRadius: "8px",
  }))
- 
+
  const ProfileSection = styled(Box)(({ theme }) => ({
 @@ -293,20 +254,25 @@ const CircularProgressContainer = styled(Box)({
    position: "relative",
@@ -233,7 +233,7 @@ index 41bf86d..ef894ff 100644
 +  paddingLeft: "10%",
    margin: "0 auto 15px",
  })
- 
+
 -const CircularProgressText = styled(Typography)({
 +const CircularProgressText = styled(Text.Percentage)({
    position: "absolute",
@@ -256,7 +256,7 @@ index 41bf86d..ef894ff 100644
 +    marginLeft: "1px",
    },
  })
- 
+
 
 ```
 
@@ -290,11 +290,11 @@ index ef4ac45..ae77773 100644
 -    cvDownloadUrl: string
 -  } | null>(null)
 +  const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null)
- 
+
    const handleLoadingComplete = () => {
      setIsLoading(false)
    }
- 
+
 -  // Handle client-side mounting to prevent hydration issues
    useEffect(() => {
      setIsMounted(true)
@@ -302,17 +302,17 @@ index ef4ac45..ae77773 100644
 @@ -56,31 +40,131 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
      fetchContentfulData()
    }, [])
- 
+
 -  // Show loading screen only on client side and only on the home page
    if (!isMounted) {
      return null
    }
- 
+
    if (isLoading && typeof window !== "undefined" && window.location.pathname === "/") {
 -    return <LoadingScreen onComplete={handleLoadingComplete} duration={2000} name={contentfulData?.name || "Ben McLoughlin"} />
 +    return <LoadingScreen onComplete={handleLoadingComplete} duration={2000} name="Ben McLoughlin" />
    }
- 
+
    return (
 -    <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: colors.appBackground }}>
 -      <InfoBar />
@@ -1106,4 +1106,3 @@ export default Text
 export type { BaseTextProps }
 
 ```
-
