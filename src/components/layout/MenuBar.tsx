@@ -90,7 +90,7 @@ const Header = styled(Box)({
     height: 80,
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     background: colors.cardBackground,
     position: 'relative'
 });
@@ -102,9 +102,8 @@ const Burger = styled(Box)({
     placeItems: 'center',
     cursor: 'pointer',
     background: colors.cardBackground,
-    position: 'absolute',
-    top: 10,
-    right: 10,
+    position: 'relative',
+    margin: '10px 0 10px 10px',
 
     '& span, & span::before, & span::after': {
         content: '""',
@@ -113,7 +112,6 @@ const Burger = styled(Box)({
         height: 2,
         background: colors.secondaryText,
         borderRadius: 1,
-        transition: 'transform .25s ease, background .25s ease, opacity .25s ease',
         position: 'relative' as const
     },
     '& span::before': { position: 'absolute', top: -6 },
@@ -124,13 +122,24 @@ const Burger = styled(Box)({
     },
 
     '&[data-active]': {
-        position: 'static'
+        '& span, & span::before, & span::after': {
+            transition: 'transform .5s ease, background .5s ease, opacity .5s ease'
+        }
     },
 
     '&[data-active] span': { transform: 'rotate(0deg)' }, // closed → hamburger
-    '&:not([data-active]) span': { transform: 'rotate(45deg)' }, // open → X
-    '&:not([data-active]) span::before': { transform: 'translateY(6px) rotate(-90deg)' },
-    '&:not([data-active]) span::after': { transform: 'translateY(-6px) rotate(-90deg)' }
+    '&:not([data-active]) span': {
+        transform: 'rotate(45deg)',
+        transition: 'none'
+    }, // open → X
+    '&:not([data-active]) span::before': {
+        transform: 'translateY(6px) rotate(-90deg)',
+        transition: 'none'
+    },
+    '&:not([data-active]) span::after': {
+        transform: 'translateY(-6px) rotate(-90deg)',
+        transition: 'none'
+    }
 });
 
 const CurrentPage = styled(Box)({
@@ -145,7 +154,7 @@ const CurrentPage = styled(Box)({
     fontWeight: 600,
     color: colors.primaryText,
     opacity: 1,
-    transition: 'opacity .25s ease',
+    transition: 'opacity .5s ease',
     '&[data-hidden]': { opacity: 0 }
 });
 
@@ -231,7 +240,7 @@ const LangDot = styled('li')({
     boxShadow: 'inset 0 3px 8px rgba(15,15,20,0.2)',
     color: colors.primaryText,
     cursor: 'pointer',
-    transition: 'all .25s ease',
+    transition: 'all .5s ease',
     '&[data-active]': {
         background: colors.primary,
         color: colors.contentBackground,
