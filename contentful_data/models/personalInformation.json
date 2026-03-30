@@ -1,0 +1,19 @@
+{
+  "name": "Personal Information",
+  "description": "Personal information for the portfolio owner",
+  "displayField": "name",
+  "fields": [
+    { "id": "name", "name": "Name", "type": "Symbol", "required": true, "localized": true },
+    { "id": "title", "name": "Title", "type": "Symbol", "required": true, "localized": true },
+    { "id": "subtitle", "name": "Subtitle", "type": "Symbol", "localized": true },
+    { "id": "residence", "name": "Residence", "type": "Symbol", "required": true, "localized": true },
+    { "id": "city", "name": "City", "type": "Symbol", "required": true, "localized": true },
+    { "id": "birthDate", "name": "Birth Date", "type": "Date", "required": true },
+    { "id": "avatar", "name": "Avatar", "type": "Link", "linkType": "Asset", "required": true },
+    { "id": "bannerImage", "name": "Banner Image", "type": "Link", "linkType": "Asset", "required": true },
+    { "id": "typingTexts", "name": "Typing Texts", "type": "Array", "items": { "type": "Symbol" }, "required": true, "localized": true },
+    { "id": "bannerTitle", "name": "Banner Title", "type": "Symbol", "required": true, "localized": true },
+    { "id": "bannerSubtitle", "name": "Banner Subtitle", "type": "Symbol", "required": true, "localized": true },
+    { "id": "cvAsset", "name": "CV Asset", "type": "Link", "linkType": "Asset", "required": false }
+  ]
+}

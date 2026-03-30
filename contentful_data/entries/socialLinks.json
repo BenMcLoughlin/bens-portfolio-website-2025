@@ -1,0 +1,59 @@
+[
+  {
+    "content_type_id": "socialLink",
+    "fields": {
+      "name": {
+        "en-US": "GitHub",
+        "fr-CA": "GitHub"
+      },
+      "url": {
+        "en-US": "https://github.com/BenMcLoughlin",
+        "fr-CA": "https://github.com/BenMcLoughlin"
+      },
+      "icon": {
+        "en-US": "fab fa-github"
+      },
+      "order": {
+        "en-US": 1
+      }
+    }
+  },
+  {
+    "content_type_id": "socialLink",
+    "fields": {
+      "name": {
+        "en-US": "LinkedIn",
+        "fr-CA": "LinkedIn"
+      },
+      "url": {
+        "en-US": "https://www.linkedin.com/in/benmcl/",
+        "fr-CA": "https://www.linkedin.com/in/benmcl/"
+      },
+      "icon": {
+        "en-US": "fab fa-linkedin"
+      },
+      "order": {
+        "en-US": 2
+      }
+    }
+  },
+  {
+    "content_type_id": "socialLink",
+    "fields": {
+      "name": {
+        "en-US": "Facebook",
+        "fr-CA": "Facebook"
+      },
+      "url": {
+        "en-US": "https://www.facebook.com/ben.mcloughlin.50",
+        "fr-CA": "https://www.facebook.com/ben.mcloughlin.50"
+      },
+      "icon": {
+        "en-US": "fab fa-facebook-f"
+      },
+      "order": {
+        "en-US": 3
+      }
+    }
+  }
+]

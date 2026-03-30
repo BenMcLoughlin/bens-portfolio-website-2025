@@ -1,0 +1,11 @@
+{
+  "name": "Stat",
+  "description": "Statistics and achievements for the portfolio owner",
+  "displayField": "label",
+  "fields": [
+    { "id": "value", "name": "Value", "type": "Integer", "required": false },
+    { "id": "startDate", "name": "Start Date", "type": "Date", "required": false },
+    { "id": "suffix", "name": "Suffix", "type": "Symbol", "required": false, "localized": true },
+    { "id": "label", "name": "Label", "type": "Symbol", "required": true, "localized": true }
+  ]
+}
