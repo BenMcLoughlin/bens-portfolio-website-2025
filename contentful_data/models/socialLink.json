@@ -1,0 +1,18 @@
+{
+  "name": "Social Link",
+  "description": "Social media links for the portfolio owner",
+  "displayField": "name",
+  "fields": [
+    { "id": "name", "name": "Name", "type": "Symbol", "required": true, "localized": true },
+    {
+      "id": "url",
+      "name": "URL",
+      "type": "Symbol",
+      "required": true,
+      "validations": [{ "regexp": { "pattern": "^(https?://)" } }],
+      "localized": true
+    },
+    { "id": "icon", "name": "Icon", "type": "Symbol", "required": true },
+    { "id": "order", "name": "Order", "type": "Integer", "required": false }
+  ]
+}

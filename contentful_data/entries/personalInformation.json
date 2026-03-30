@@ -1,0 +1,67 @@
+{
+  "content_type_id": "personalInformation",
+  "fields": {
+    "name": {
+      "en-US": "Ben McLoughlin",
+      "fr-CA": "Ben McLoughlin"
+    },
+    "title": {
+      "en-US": "Full Stack Developer",
+      "fr-CA": "Développeur Full Stack"
+    },
+    "subtitle": {
+      "en-US": "",
+      "fr-CA": ""
+    },
+    "residence": {
+      "en-US": "Canada",
+      "fr-CA": "Canada"
+    },
+    "city": {
+      "en-US": "Kelowna",
+      "fr-CA": "Kelowna"
+    },
+    "birthDate": {
+      "en-US": "1988-07-01"
+    },
+    "avatar": {
+      "en-US": {
+        "sys": {
+          "type": "Link",
+          "linkType": "Asset",
+          "id": "avatar-image-asset-id"
+        }
+      }
+    },
+    "bannerImage": {
+      "en-US": {
+        "sys": {
+          "type": "Link",
+          "linkType": "Asset",
+          "id": "banner-image-asset-id"
+        }
+      }
+    },
+    "typingTexts": {
+      "en-US": ["AI Integrations", "Dev Ops processes.", "Rest API backends.", "Anything with Node.js."],
+      "fr-CA": ["Intégrations d'IA", "Processus DevOps.", "Backends API Rest.", "Tout avec Node.js."]
+    },
+    "bannerTitle": {
+      "en-US": "An App can look good.",
+      "fr-CA": "Une application peut être belle."
+    },
+    "bannerSubtitle": {
+      "en-US": "But code speaks for itself.",
+      "fr-CA": "Mais le code parle de lui-même."
+    },
+    "cvAsset": {
+      "en-US": {
+        "sys": {
+          "type": "Link",
+          "linkType": "Asset",
+          "id": "cv-asset-id"
+        }
+      }
+    }
+  }
+}
