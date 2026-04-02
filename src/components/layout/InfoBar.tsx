@@ -14,6 +14,7 @@ const InfoBar = () => {
     const [contentfulData, setContentfulData] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [animateSkills, setAnimateSkills] = useState(false);
 
     useEffect(() => {
         async function fetchContentfulData() {
@@ -33,6 +34,13 @@ const InfoBar = () => {
         }
         fetchContentfulData();
     }, []);
+
+    useEffect(() => {
+        if (!isLoading && contentfulData) {
+            const timer = setTimeout(() => setAnimateSkills(true), 300);
+            return () => clearTimeout(timer);
+        }
+    }, [isLoading, contentfulData]);
 
     const calculateAge = (birthYear: string) => {
         const currentYear = new Date().getFullYear();
@@ -61,7 +69,7 @@ const InfoBar = () => {
                     <StyledAvatar src={contentfulData.avatar} />
                     <AvailableLamp />
                 </Box>
-                <Text.HeadingSmall color="primary" align="center" sx={{ mb: 1 }}>
+                <Text.HeadingSmall color="primary" align="center" sx={{ mb: 1, fontWeight: 700 }}>
                     {contentfulData.name}
                 </Text.HeadingSmall>
                 <Text.LabelSubtle color="secondary" align="center">
@@ -74,16 +82,16 @@ const InfoBar = () => {
                 <Box sx={{ p: '15px 15px' }}>
                     <List sx={{ p: 0 }}>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
-                            <Text.LabelBold>Residence:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{contentfulData.residence}</Text.BodySmall>
+                            <Text.LabelBold color="primary">Residence:</Text.LabelBold>
+                            <Text.BodySmall color="secondary">{contentfulData.residence}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
-                            <Text.LabelBold>City:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{contentfulData.city}</Text.BodySmall>
+                            <Text.LabelBold color="primary">City:</Text.LabelBold>
+                            <Text.BodySmall color="secondary">{contentfulData.city}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
-                            <Text.LabelBold>Age:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{age}</Text.BodySmall>
+                            <Text.LabelBold color="primary">Age:</Text.LabelBold>
+                            <Text.BodySmall color="secondary">{age}</Text.BodySmall>
                         </ListItem>
                     </List>
                 </Box>
@@ -97,13 +105,14 @@ const InfoBar = () => {
                             <CircularProgressContainer>
                                 <CircularProgress
                                     variant="determinate"
-                                    value={skill.value}
+                                    value={animateSkills ? skill.value : 0}
                                     size={45}
                                     thickness={3}
                                     sx={{
                                         color: colors.primary,
                                         '& .MuiCircularProgress-circle': {
-                                            strokeLinecap: 'round'
+                                            strokeLinecap: 'round',
+                                            transition: `stroke-dashoffset 1400ms ease-in-out ${developerSkills.indexOf(skill) * 100}ms`
                                         }
                                     }}
                                 />
@@ -120,7 +129,7 @@ const InfoBar = () => {
                                 />
                                 <CircularProgressText>{skill.value}</CircularProgressText>
                             </CircularProgressContainer>
-                            <Text.BodySmall>{skill.name}</Text.BodySmall>
+                            <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
                         </LanguageSkillItem>
                     ))}
                 </DeveloperSkillsContainer>
@@ -132,10 +141,18 @@ const InfoBar = () => {
                     {hardSkills.map((skill) => (
                         <Box key={skill.name} sx={{ mb: 2 }}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                                <Text.BodySmall>{skill.name}</Text.BodySmall>
+                                <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
                                 <Text.Percentage>{skill.value} %</Text.Percentage>
                             </Box>
-                            <SkillBar variant="determinate" value={skill.value} />
+                            <SkillBar
+                                variant="determinate"
+                                value={animateSkills ? skill.value : 0}
+                                sx={{
+                                    '& .MuiLinearProgress-bar': {
+                                        transition: `transform 1400ms ease-in-out ${300 + hardSkills.indexOf(skill) * 100}ms`
+                                    }
+                                }}
+                            />
                         </Box>
                     ))}
                 </Box>
@@ -205,24 +222,20 @@ const InfoBarContainer = styled(Box)(() => ({
     width: 290,
     minWidth: 290,
     backgroundColor: colors.sidebarBackground,
-    height: 'calc(100vh - 30px)',
-    position: 'fixed',
-    zIndex: 999,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
     boxShadow: '0 3px 8px 0 rgba(15, 15, 20, 0.2)',
     transition: '0.55s ease-in-out',
-    borderRadius: '8px'
+    borderRadius: '8px',
+    overflow: 'hidden'
 }));
 
 const ProfileSection = styled(Box)(({ theme }) => ({
     padding: 30,
     textAlign: 'center',
     background: theme.gradients.header,
-    height: 235,
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    zIndex: 99999,
+    flexShrink: 0,
     boxShadow: '0 1px 4px 0 rgba(15, 15, 20, 0.1)'
 }));
 
@@ -268,11 +281,9 @@ const AvailableLamp = styled(Box)({
 });
 
 const ScrollContent = styled(Box)({
-    paddingTop: 240,
-    paddingBottom: 50,
-    height: '100%',
+    flex: 1,
     overflowY: 'auto',
-    padding: '240px 0 50px'
+    paddingBottom: 8
 });
 
 const SkillBar = styled(LinearProgress)(({ theme }) => ({
@@ -287,22 +298,20 @@ const SkillBar = styled(LinearProgress)(({ theme }) => ({
 const CircularProgressContainer = styled(Box)({
     position: 'relative',
     display: 'inline-flex',
-    width: '70%',
-    paddingLeft: '10%',
+    alignItems: 'center',
+    justifyContent: 'center',
     margin: '0 auto 15px'
 });
 
 const CircularProgressText = styled(Text.Percentage)({
     position: 'absolute',
-    top: '50%',
-    left: '52%',
-    transform: 'translate(-50%, -50%)',
-    fontSize: '10px',
-    color: colors.secondaryText,
-    fontWeight: 500,
+    inset: 0,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    fontSize: '10px',
+    color: colors.secondaryText,
+    fontWeight: 500,
     '&::after': {
         content: "'%'",
         fontSize: '8px',
@@ -319,7 +328,9 @@ const DeveloperSkillsContainer = styled(Box)({
 
 const LanguageSkillItem = styled(Box)({
     width: '33.33333%',
-    textAlign: 'center',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
     marginBottom: 15
 });
 
@@ -347,11 +358,7 @@ const SocialLinks = styled(Box)(({ theme }) => ({
     justifyContent: 'space-between',
     padding: '0 35px',
     height: 50,
+    flexShrink: 0,
     background: theme.gradients.header,
-    position: 'absolute',
-    bottom: 0,
-    boxShadow: '0 1px 4px 0 rgba(15, 15, 20, 0.1)',
-    left: 0,
-    width: '100%',
-    zIndex: 999
+    boxShadow: '0 1px 4px 0 rgba(15, 15, 20, 0.1)'
 }));
