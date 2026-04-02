@@ -4,17 +4,21 @@ import React, { useState, useEffect } from 'react';
 import { Box, Avatar, Divider, LinearProgress, List, ListItem, CircularProgress } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { colors } from '../../styles/theme';
-import { personalInfo, socialLinks, developerSkills, hardSkills, knowledgeList } from '../../content';
+import { developerSkills, hardSkills, knowledgeList, socialLinks } from '../../content';
 import { getPersonalInfo, extractPersonalInfo } from '../../lib/contentful-api';
 import Text from '../shared/Text';
 import Button from '../shared/Button';
 
 const InfoBar = () => {
-    const [contentfulData, setContentfulData] = useState<ReturnType<typeof extractPersonalInfo> | null>(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [contentfulData, setContentfulData] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         async function fetchContentfulData() {
             try {
+                setIsLoading(true);
                 const data = await getPersonalInfo();
                 if (data) {
                     const extracted = extractPersonalInfo(data);
@@ -22,25 +26,46 @@ const InfoBar = () => {
                 }
             } catch (error) {
                 console.error('Error fetching Contentful data:', error);
+                setError('Failed to load data. Please try again later.');
+            } finally {
+                setIsLoading(false);
             }
         }
         fetchContentfulData();
     }, []);
-    console.log(contentfulData);
-    // For now, use static data for display but keep contentful request running
-    const displayData = personalInfo;
+
+    const calculateAge = (birthYear: string) => {
+        const currentYear = new Date().getFullYear();
+        return currentYear - parseInt(birthYear, 10);
+    };
+
+    if (isLoading) {
+        return <LoadingScreen />;
+    }
+
+    if (error) {
+        return <ErrorMessage message={error} />;
+    }
+
+    console.log(JSON.stringify(contentfulData, null, 2));
+
+    if (!contentfulData) {
+        return null;
+    }
+
+    const age = calculateAge(contentfulData.birthYear);
     return (
         <InfoBarContainer>
             <ProfileSection>
                 <Box sx={{ position: 'relative', display: 'inline-block' }}>
-                    <StyledAvatar src={displayData.avatar} />
+                    <StyledAvatar src={contentfulData.avatar} />
                     <AvailableLamp />
                 </Box>
                 <Text.HeadingSmall color="primary" align="center" sx={{ mb: 1 }}>
-                    {displayData.name || 'Ben McLoughlin'}
+                    {contentfulData.name}
                 </Text.HeadingSmall>
                 <Text.LabelSubtle color="secondary" align="center">
-                    {displayData.title || 'Full Stack Developer'} <br />
+                    {contentfulData.title} <br />
                 </Text.LabelSubtle>
             </ProfileSection>
 
@@ -50,15 +75,15 @@ const InfoBar = () => {
                     <List sx={{ p: 0 }}>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold>Residence:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{displayData.residence || 'Canada'}</Text.BodySmall>
+                            <Text.BodySmall color="primary">{contentfulData.residence}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold>City:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{displayData.city || 'Kelowna'}</Text.BodySmall>
+                            <Text.BodySmall color="primary">{contentfulData.city}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold>Age:</Text.LabelBold>
-                            <Text.BodySmall color="primary">{displayData.age || 26}</Text.BodySmall>
+                            <Text.BodySmall color="primary">{age}</Text.BodySmall>
                         </ListItem>
                     </List>
                 </Box>
@@ -128,7 +153,7 @@ const InfoBar = () => {
 
                 {/* Download CV */}
                 <Box sx={{ p: '15px 15px', textAlign: 'center' }}>
-                    <Button.Download href={displayData.cvDownloadUrl} download>
+                    <Button.Download href={contentfulData.cvDownloadUrl} download>
                         Download CV
                     </Button.Download>
                 </Box>
@@ -159,6 +184,18 @@ const InfoBar = () => {
         </InfoBarContainer>
     );
 };
+
+const LoadingScreen = () => (
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+    </Box>
+);
+
+const ErrorMessage = ({ message }: { message: string }) => (
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <Text.BodyLarge color="primary">{message}</Text.BodyLarge>
+    </Box>
+);
 
 export default InfoBar;
 

@@ -32,7 +32,7 @@ export function extractPersonalInfo(entry: PersonalInformationEntry) {
         subtitle: entry.fields.subtitle || '',
         residence: entry.fields.residence || '',
         city: entry.fields.city || '',
-        age: entry.fields.age || 0,
+        birthYear: entry.fields.birthYear || '1988', // Default to 1988 if not provided
         avatar: avatar?.fields?.file?.url ? `https:${avatar.fields.file.url}` : '/images/face-1.jpg',
         bannerImage: bannerImage?.fields?.file?.url ? `https:${bannerImage.fields.file.url}` : '/images/face-2.png',
         typingTexts: entry.fields.typingTexts || [],

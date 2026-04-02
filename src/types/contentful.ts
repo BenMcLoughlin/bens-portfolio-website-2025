@@ -9,7 +9,7 @@ export interface PersonalInformationSkeleton extends EntrySkeletonType {
         subtitle: string;
         residence: string;
         city: string;
-        age: number;
+        birthYear: string;
         avatar: Asset;
         bannerImage: Asset;
         typingTexts: string[];
