@@ -1,0 +1,12 @@
+{
+    "id": "skill",
+    "name": "Skill",
+    "description": "A skill entry — grouped by category (circular, linear, knowledge)",
+    "displayField": "name",
+    "fields": [
+        { "id": "name", "name": "Name", "type": "Symbol", "required": true, "localized": true },
+        { "id": "category", "name": "Category", "type": "Symbol", "required": true, "localized": false },
+        { "id": "value", "name": "Proficiency (%)", "type": "Integer", "required": false, "localized": false },
+        { "id": "order", "name": "Order", "type": "Integer", "required": false, "localized": false }
+    ]
+}

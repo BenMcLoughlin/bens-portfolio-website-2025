@@ -6,16 +6,19 @@ export interface PersonalInformationSkeleton extends EntrySkeletonType {
         firstName: string;
         lastName: string;
         title: string;
-        subtitle: string;
+        subtitle?: string;
         residence: string;
         city: string;
-        birthYear: string;
-        avatar: Asset;
-        bannerImage: Asset;
+        birthDate: string;
+        email?: string;
+        phone?: string;
+        address?: string;
+        avatar?: Asset;
+        bannerImage?: Asset;
         typingTexts: string[];
         bannerTitle: string;
         bannerSubtitle: string;
-        cvFile: Asset;
+        cvFile?: Asset;
     };
 }
 

@@ -7,7 +7,11 @@
         "build": "next build",
         "start": "next start",
         "lint": "next lint",
-        "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\""
+        "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
+        "contentful:model": "tsx scripts/createModel.ts",
+        "contentful:update-model": "tsx scripts/updateModel.ts",
+        "contentful:entries": "tsx scripts/uploadEntries.ts",
+        "contentful:assets": "tsx scripts/uploadAssets.ts"
     },
     "dependencies": {
         "@emotion/react": "^11.14.0",
@@ -38,6 +42,7 @@
         "prettier": "^3.6.2",
         "puppeteer": "^24.40.0",
         "tailwindcss": "^4",
+        "tsx": "^4.21.0",
         "typescript": "^5"
     }
 }

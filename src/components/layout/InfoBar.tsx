@@ -42,9 +42,15 @@ const InfoBar = () => {
         }
     }, [isLoading, contentfulData]);
 
-    const calculateAge = (birthYear: string) => {
-        const currentYear = new Date().getFullYear();
-        return currentYear - parseInt(birthYear, 10);
+    const calculateAge = (birthDate: string) => {
+        const today = new Date();
+        const birth = new Date(birthDate);
+        let age = today.getFullYear() - birth.getFullYear();
+        const hasHadBirthdayThisYear =
+            today.getMonth() > birth.getMonth() ||
+            (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+        if (!hasHadBirthdayThisYear) age--;
+        return age;
     };
 
     if (isLoading) {
@@ -61,7 +67,7 @@ const InfoBar = () => {
         return null;
     }
 
-    const age = calculateAge(contentfulData.birthYear);
+    const age = calculateAge(contentfulData.birthDate);
     return (
         <InfoBarContainer>
             <ProfileSection>

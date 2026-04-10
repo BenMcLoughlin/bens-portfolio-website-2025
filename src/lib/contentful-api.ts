@@ -20,24 +20,30 @@ export async function getPersonalInfo(): Promise<PersonalInformationEntry | null
 }
 
 export function extractPersonalInfo(entry: PersonalInformationEntry) {
-    const avatar = entry.fields.avatar as any;
-    const bannerImage = entry.fields.bannerImage as any;
-    const cvFile = entry.fields.cvFile as any;
+    // Cast fields to any to avoid Contentful SDK localization type complexity
+    const fields = entry.fields as any;
 
     return {
-        firstName: entry.fields.firstName || '',
-        lastName: entry.fields.lastName || '',
-        name: `${entry.fields.firstName || ''} ${entry.fields.lastName || ''}`.trim(),
-        title: entry.fields.title || '',
-        subtitle: entry.fields.subtitle || '',
-        residence: entry.fields.residence || '',
-        city: entry.fields.city || '',
-        birthYear: entry.fields.birthYear || '1988', // Default to 1988 if not provided
-        avatar: avatar?.fields?.file?.url ? `https:${avatar.fields.file.url}` : '/images/face-1.jpg',
-        bannerImage: bannerImage?.fields?.file?.url ? `https:${bannerImage.fields.file.url}` : '/images/face-2.png',
-        typingTexts: entry.fields.typingTexts || [],
-        bannerTitle: entry.fields.bannerTitle || '',
-        bannerSubtitle: entry.fields.bannerSubtitle || '',
-        cvDownloadUrl: cvFile?.fields?.file?.url ? `https:${cvFile.fields.file.url}` : '/files/cv.txt'
+        firstName: (fields.firstName as string) || '',
+        lastName: (fields.lastName as string) || '',
+        name: `${(fields.firstName as string) || ''} ${(fields.lastName as string) || ''}`.trim(),
+        title: (fields.title as string) || '',
+        subtitle: (fields.subtitle as string) || '',
+        residence: (fields.residence as string) || '',
+        city: (fields.city as string) || '',
+        birthDate: (fields.birthDate as string) || '1988-07-01',
+        email: (fields.email as string) || '',
+        phone: (fields.phone as string) || '',
+        address: (fields.address as string) || '',
+        avatar: fields.avatar?.fields?.file?.url ? `https:${fields.avatar.fields.file.url}` : '/images/face-1.jpg',
+        bannerImage: fields.bannerImage?.fields?.file?.url
+            ? `https:${fields.bannerImage.fields.file.url}`
+            : '/images/face-2.png',
+        typingTexts: (fields.typingTexts as string[]) || [],
+        bannerTitle: (fields.bannerTitle as string) || '',
+        bannerSubtitle: (fields.bannerSubtitle as string) || '',
+        cvDownloadUrl: fields.cvFile?.fields?.file?.url ? `https:${fields.cvFile.fields.file.url}` : '/files/cv.txt'
     };
 }
+
+export type ExtractedPersonalInfo = ReturnType<typeof extractPersonalInfo>;
