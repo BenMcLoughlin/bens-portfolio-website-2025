@@ -4,40 +4,45 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { motion } from 'framer-motion';
-import { personalInfo } from '../../content';
+import { personalInfo as staticPersonalInfo } from '../../content';
 import { colors } from '../../styles/theme';
 import Text from '../shared/Text';
 import Button from '../shared/Button';
+import { ExtractedPersonalInfo } from '../../lib/contentful-api';
 
 interface BannerProps {
     className?: string;
+    personalInfo?: ExtractedPersonalInfo | null;
 }
 
-export const Banner: React.FC<BannerProps> = ({ className }) => {
+export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData }) => {
+    // Use CMS data if available, fall back to static content
+    const typingTexts = cmsData?.typingTexts?.length ? cmsData.typingTexts : staticPersonalInfo.typingTexts;
+    const bannerImage = cmsData?.bannerImage || staticPersonalInfo.bannerImage;
+    const personName = cmsData?.name || staticPersonalInfo.name;
+
     const [typedText, setTypedText] = useState('');
     const [textIndex, setTextIndex] = useState(0);
     const [charIndex, setCharIndex] = useState(0);
 
     // Typing animation effect
     useEffect(() => {
-        const textToType = personalInfo.typingTexts;
-
         const typingInterval = setInterval(() => {
-            if (charIndex < textToType[textIndex].length) {
-                setTypedText((prev) => prev + textToType[textIndex][charIndex]);
+            if (charIndex < typingTexts[textIndex].length) {
+                setTypedText((prev) => prev + typingTexts[textIndex][charIndex]);
                 setCharIndex((prev) => prev + 1);
             } else {
                 clearInterval(typingInterval);
                 setTimeout(() => {
                     setTypedText('');
                     setCharIndex(0);
-                    setTextIndex((prev) => (prev + 1) % textToType.length);
+                    setTextIndex((prev) => (prev + 1) % typingTexts.length);
                 }, 2000);
             }
         }, 100);
 
         return () => clearInterval(typingInterval);
-    }, [charIndex, textIndex]);
+    }, [charIndex, textIndex, typingTexts]);
 
     return (
         <BannerContainer className={className}>
@@ -57,7 +62,7 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
                                 fontWeight: 700,
                                 fontSize: { xs: '32px', md: '38px', lg: '46px', xl: '34px' }
                             }}>
-                            Discover my Amazing Art Space!
+                            {cmsData?.bannerTitle || 'Discover my Amazing Art Space!'}
                         </Text.DisplayLarge>
                     </motion.div>
 
@@ -109,7 +114,7 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
                         initial={{ opacity: 0, x: 50 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1, delay: 0.8 }}>
-                        <BannerPhoto src={personalInfo.bannerImage} alt={personalInfo.name} />
+                        <BannerPhoto src={bannerImage} alt={personName} />
                     </motion.div>
                 </Box>
             </BannerContent>
