@@ -8,7 +8,6 @@ import { personalInfo } from '../../content';
 import { colors } from '../../styles/theme';
 import Text from '../shared/Text';
 import Button from '../shared/Button';
-import { Responsive } from '../responsive';
 
 interface BannerProps {
     className?: string;
@@ -45,7 +44,7 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
             <BannerContent>
                 {/* Main Title */}
                 <BannerTitle>
-                    {/* Title */}
+                    {/* Title  */}
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -55,10 +54,10 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
                             sx={{
                                 mb: 2,
                                 lineHeight: 1.2,
-                                fontWeight: 700
+                                fontWeight: 700,
+                                fontSize: { xs: '32px', md: '38px', lg: '46px', xl: '34px' }
                             }}>
-                            Discover my Amazing <br />
-                            Art Space!
+                            Discover my Amazing Art Space!
                         </Text.DisplayLarge>
                     </motion.div>
 
@@ -98,16 +97,21 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
                         </ButtonsFrame>
                     </motion.div>
                 </BannerTitle>
-
-                {/* Photo - Only show on large screens */}
-                <Responsive min="xl">
+                <Box
+                    sx={{
+                        display: { xs: 'none', xl: 'none', '2xl': 'flex' },
+                        '@media (min-width: 1400px)': { display: 'flex' },
+                        alignItems: 'flex-end',
+                        flexShrink: 0,
+                        alignSelf: 'flex-end'
+                    }}>
                     <motion.div
                         initial={{ opacity: 0, x: 50 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1, delay: 0.8 }}>
                         <BannerPhoto src={personalInfo.bannerImage} alt={personalInfo.name} />
                     </motion.div>
-                </Responsive>
+                </Box>
             </BannerContent>
         </BannerContainer>
     );
@@ -117,7 +121,7 @@ export const Banner: React.FC<BannerProps> = ({ className }) => {
 
 const BannerContainer = styled(Box)(() => ({
     position: 'relative',
-    height: '310px',
+    overflow: 'visible',
     display: 'flex',
     alignItems: 'center',
     backgroundImage: "url('/images/bg.jpg')",
@@ -143,16 +147,16 @@ const BannerContent = styled(Box)(({ theme }) => ({
     position: 'relative',
     zIndex: 1,
     display: 'flex',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
     width: '100%',
-    maxWidth: '1200px',
-    padding: '0 60px',
+    padding: '60px 30px 0 30px',
     [theme.breakpoints.down('xl')]: {
-        padding: '0 40px'
+        padding: '60px 30px',
+        alignItems: 'center'
     },
     [theme.breakpoints.down('md')]: {
-        padding: '0 20px',
+        padding: '60px 20px',
         flexDirection: 'column',
         justifyContent: 'center',
         textAlign: 'center'
@@ -161,10 +165,13 @@ const BannerContent = styled(Box)(({ theme }) => ({
 
 const BannerTitle = styled(Box)(({ theme }) => ({
     flex: 1,
-    maxWidth: '600px',
-    [theme.breakpoints.down('lg')]: {
-        maxWidth: '100%',
-        marginBottom: 0
+    minWidth: 0,
+    paddingBottom: '60px', // space at bottom when photo is present (xl+)
+    paddingRight: '20px', // gap between title and photo
+    [theme.breakpoints.down('xl')]: {
+        // Photo is hidden below xl — let title use full available width
+        paddingBottom: 0,
+        paddingRight: 0
     },
     [theme.breakpoints.down('md')]: {
         textAlign: 'center'
@@ -207,17 +214,7 @@ const ButtonsFrame = styled(Box)({
     marginTop: '30px'
 });
 
-const BannerPhoto = styled('img')(({ theme }) => ({
-    width: '300px',
-    height: 'auto',
-    maxWidth: '100%',
-    [theme.breakpoints.down('xl')]: {
-        width: '270px'
-    },
-    [theme.breakpoints.down('md')]: {
-        width: '220px'
-    },
-    [theme.breakpoints.down('sm')]: {
-        width: '180px'
-    }
+const BannerPhoto = styled('img')(() => ({
+    width: 320,
+    height: 'auto'
 }));
