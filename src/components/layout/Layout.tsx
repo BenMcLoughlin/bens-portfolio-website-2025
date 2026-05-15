@@ -6,8 +6,18 @@ import { styled } from '@mui/material/styles';
 import InfoBar from './InfoBar';
 import MenuBar from './MenuBar';
 import LoadingScreen from '../shared/LoadingScreen';
-import { getPersonalInfo, extractPersonalInfo } from '../../lib/contentful-api';
-import { colors } from '../../styles/theme';
+import {
+    getPersonalInfo,
+    extractPersonalInfo,
+    getSkills,
+    extractSkill,
+    getSocialLinks,
+    extractSocialLink,
+    ExtractedPersonalInfo,
+    ExtractedSkill,
+    ExtractedSocialLink
+} from '@/lib/contentful-api';
+import { colors } from '@/styles/theme';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -15,22 +25,32 @@ interface LayoutProps {
 
 const INFOBAR_W = 290;
 const MENURAIL_W = 80; // closed (narrow) rail width
-const RAIL_OPEN_W = 250; // open rail width (matches the original feel)
+const RAIL_OPEN_W = 250; // open rail width
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [isMounted, setIsMounted] = useState(false);
     const [language, setLanguage] = useState<'en' | 'fr'>('en');
-
-    // single source of truth: when true, the right rail widens (push-left effect)
+    const [personalInfo, setPersonalInfo] = useState<ExtractedPersonalInfo | null>(null);
+    const [skills, setSkills] = useState<ExtractedSkill[]>([]);
+    const [socialLinks, setSocialLinks] = useState<ExtractedSocialLink[]>([]);
     const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => setIsMounted(true), []);
+
     useEffect(() => {
         (async () => {
             try {
-                const data = await getPersonalInfo();
-                if (data) extractPersonalInfo(data);
+                const [personalInfoEntry, skillEntries, socialLinkEntries] = await Promise.all([
+                    getPersonalInfo(),
+                    getSkills(),
+                    getSocialLinks()
+                ]);
+                if (personalInfoEntry) {
+                    setPersonalInfo(extractPersonalInfo(personalInfoEntry));
+                }
+                setSkills(skillEntries.map(extractSkill));
+                setSocialLinks(socialLinkEntries.map(extractSocialLink));
             } catch (err) {
                 console.error('Error fetching Contentful data:', err);
             }
@@ -48,18 +68,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <InnerBox
                 style={
                     {
-                        // animate the 3rd grid track (rail) width
                         ['--rail-w' as string]: menuOpen ? `${RAIL_OPEN_W}px` : `${MENURAIL_W}px`
                     } as { [key: string]: string }
                 }>
                 <InfoBarCol>
-                    <InfoBar />
+                    <InfoBar personalInfo={personalInfo} skills={skills} socialLinks={socialLinks} />
                 </InfoBarCol>
 
                 <MainCol>{children}</MainCol>
 
                 <MenuRailCol>
-                    {/* MenuBar controls 'menuOpen' (burger toggles it) */}
                     <MenuBar open={menuOpen} onOpenChange={setMenuOpen} lang={language} onLangChange={setLanguage} />
                 </MenuRailCol>
             </InnerBox>
@@ -69,8 +87,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
 export default Layout;
 
-// ---------------------------STYLED COMPONENTS-------------------------------------------//
-
 const OuterBox = styled(Box)(() => ({
     '--frame-pad': 'clamp(15px, 5vw, 50px)',
     backgroundColor: colors.appBackground,
@@ -79,7 +95,7 @@ const OuterBox = styled(Box)(() => ({
     paddingBlock: 'var(--frame-pad)'
 }));
 
-/** Grid: [InfoBar | Main | MenuRail]; the rail width animates via --rail-w */
+// Grid: [InfoBar | Main | MenuRail]; rail width animates via --rail-w
 const InnerBox = styled(Box)(({ theme }) => ({
     maxWidth: 1440,
     margin: '0 auto',
@@ -91,14 +107,14 @@ const InnerBox = styled(Box)(({ theme }) => ({
     display: 'grid',
     gridTemplateColumns: `${INFOBAR_W}px 1fr var(--rail-w, ${MENURAIL_W}px)`,
     columnGap: 0,
-    transition: 'grid-template-columns 350ms ease', // smooth push-left like the original
+    transition: 'grid-template-columns 350ms ease',
 
     [theme.breakpoints.down('lg')]: {
         gridTemplateColumns: '1fr'
     }
 }));
 
-/** Left column: sticky InfoBar (hidden on < lg). */
+// Left column: sticky InfoBar (hidden on < lg)
 const InfoBarCol = styled(Box)(({ theme }) => ({
     display: 'block',
     position: 'sticky',
@@ -115,7 +131,7 @@ const InfoBarCol = styled(Box)(({ theme }) => ({
     '&::-webkit-scrollbar-thumb': { background: colors.primary, borderRadius: 2 }
 }));
 
-/** Center column: scroll container for page content. */
+// Center column: scroll container for page content
 const MainCol = styled(Box)(({ theme }) => ({
     position: 'relative',
     minHeight: '100dvh',
@@ -127,11 +143,11 @@ const MainCol = styled(Box)(({ theme }) => ({
 
     [theme.breakpoints.down('lg')]: {
         gridColumn: '1 / -1',
-        paddingTop: 70 // space for mobile burger if you show one
+        paddingTop: 70
     }
 }));
 
-/** Right column: persistent rail container (desktop). MenuBar renders inside it. */
+// Right column: persistent rail container (desktop)
 const MenuRailCol = styled(Box)(({ theme }) => ({
     display: 'block',
     position: 'sticky',

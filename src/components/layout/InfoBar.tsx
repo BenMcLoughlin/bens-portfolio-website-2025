@@ -3,44 +3,26 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Avatar, Divider, LinearProgress, List, ListItem, CircularProgress } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { colors } from '../../styles/theme';
-import { developerSkills, hardSkills, knowledgeList, socialLinks } from '../../content';
-import { getPersonalInfo, extractPersonalInfo } from '../../lib/contentful-api';
-import Text from '../shared/Text';
-import Button from '../shared/Button';
+import { colors } from '@/styles/theme';
+import { ExtractedPersonalInfo, ExtractedSkill, ExtractedSocialLink } from '@/lib/contentful-api';
+import Text from '@/components/shared/Text';
+import Button from '@/components/shared/Button';
 
-const InfoBar = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [contentfulData, setContentfulData] = useState<any>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+interface InfoBarProps {
+    personalInfo: ExtractedPersonalInfo | null;
+    skills: ExtractedSkill[];
+    socialLinks: ExtractedSocialLink[];
+}
+
+const InfoBar = ({ personalInfo, skills, socialLinks }: InfoBarProps) => {
     const [animateSkills, setAnimateSkills] = useState(false);
 
     useEffect(() => {
-        async function fetchContentfulData() {
-            try {
-                setIsLoading(true);
-                const data = await getPersonalInfo();
-                if (data) {
-                    const extracted = extractPersonalInfo(data);
-                    setContentfulData(extracted);
-                }
-            } catch (error) {
-                console.error('Error fetching Contentful data:', error);
-                setError('Failed to load data. Please try again later.');
-            } finally {
-                setIsLoading(false);
-            }
-        }
-        fetchContentfulData();
-    }, []);
-
-    useEffect(() => {
-        if (!isLoading && contentfulData) {
+        if (personalInfo) {
             const timer = setTimeout(() => setAnimateSkills(true), 300);
             return () => clearTimeout(timer);
         }
-    }, [isLoading, contentfulData]);
+    }, [personalInfo]);
 
     const calculateAge = (birthDate: string) => {
         const today = new Date();
@@ -53,47 +35,41 @@ const InfoBar = () => {
         return age;
     };
 
-    if (isLoading) {
-        return <LoadingScreen />;
-    }
-
-    if (error) {
-        return <ErrorMessage message={error} />;
-    }
-
-    console.log(JSON.stringify(contentfulData, null, 2));
-
-    if (!contentfulData) {
+    if (!personalInfo) {
         return null;
     }
 
-    const age = calculateAge(contentfulData.birthDate);
+    const circularSkills = skills.filter((s) => s.category === 'circular');
+    const linearSkills = skills.filter((s) => s.category === 'linear');
+    const knowledgeSkills = skills.filter((s) => s.category === 'knowledge');
+
+    const age = calculateAge(personalInfo.birthDate);
+
     return (
         <InfoBarContainer>
             <ProfileSection>
                 <Box sx={{ position: 'relative', display: 'inline-block' }}>
-                    <StyledAvatar src={contentfulData.avatar} />
+                    <StyledAvatar src={personalInfo.avatar} />
                     <AvailableLamp />
                 </Box>
                 <Text.HeadingSmall color="primary" align="center" sx={{ mb: 1, fontWeight: 700 }}>
-                    {contentfulData.name}
+                    {personalInfo.name}
                 </Text.HeadingSmall>
                 <Text.LabelSubtle color="secondary" align="center">
-                    {contentfulData.title} <br />
+                    {personalInfo.title} <br />
                 </Text.LabelSubtle>
             </ProfileSection>
 
             <ScrollContent>
-                {/* Personal Info */}
                 <Box sx={{ p: '15px 15px' }}>
                     <List sx={{ p: 0 }}>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold color="primary">Residence:</Text.LabelBold>
-                            <Text.BodySmall color="secondary">{contentfulData.residence}</Text.BodySmall>
+                            <Text.BodySmall color="secondary">{personalInfo.residence}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold color="primary">City:</Text.LabelBold>
-                            <Text.BodySmall color="secondary">{contentfulData.city}</Text.BodySmall>
+                            <Text.BodySmall color="secondary">{personalInfo.city}</Text.BodySmall>
                         </ListItem>
                         <ListItem sx={{ p: 0, mb: 0.5, justifyContent: 'space-between' }}>
                             <Text.LabelBold color="primary">Age:</Text.LabelBold>
@@ -104,125 +80,120 @@ const InfoBar = () => {
 
                 <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
 
-                {/* Language Skills */}
-                <DeveloperSkillsContainer>
-                    {developerSkills.map((skill) => (
-                        <LanguageSkillItem key={skill.name}>
-                            <CircularProgressContainer>
-                                <CircularProgress
-                                    variant="determinate"
-                                    value={animateSkills ? skill.value : 0}
-                                    size={45}
-                                    thickness={3}
-                                    sx={{
-                                        color: colors.primary,
-                                        '& .MuiCircularProgress-circle': {
-                                            strokeLinecap: 'round',
-                                            transition: `stroke-dashoffset 1400ms ease-in-out ${developerSkills.indexOf(skill) * 100}ms`
-                                        }
-                                    }}
-                                />
-                                <CircularProgress
-                                    variant="determinate"
-                                    value={100}
-                                    size={45}
-                                    thickness={3}
-                                    sx={{
-                                        color: colors.contentBackground,
-                                        position: 'absolute',
-                                        zIndex: -1
-                                    }}
-                                />
-                                <CircularProgressText>{skill.value}</CircularProgressText>
-                            </CircularProgressContainer>
-                            <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
-                        </LanguageSkillItem>
-                    ))}
-                </DeveloperSkillsContainer>
+                {circularSkills.length > 0 && (
+                    <>
+                        <DeveloperSkillsContainer>
+                            {circularSkills.map((skill, index) => (
+                                <LanguageSkillItem key={skill.id}>
+                                    <CircularProgressContainer>
+                                        <CircularProgress
+                                            variant="determinate"
+                                            value={animateSkills ? skill.value : 0}
+                                            size={45}
+                                            thickness={3}
+                                            sx={{
+                                                color: colors.primary,
+                                                '& .MuiCircularProgress-circle': {
+                                                    strokeLinecap: 'round',
+                                                    transition: `stroke-dashoffset 1400ms ease-in-out ${index * 100}ms`
+                                                }
+                                            }}
+                                        />
+                                        <CircularProgress
+                                            variant="determinate"
+                                            value={100}
+                                            size={45}
+                                            thickness={3}
+                                            sx={{
+                                                color: colors.contentBackground,
+                                                position: 'absolute',
+                                                zIndex: -1
+                                            }}
+                                        />
+                                        <CircularProgressText>{skill.value}</CircularProgressText>
+                                    </CircularProgressContainer>
+                                    <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
+                                </LanguageSkillItem>
+                            ))}
+                        </DeveloperSkillsContainer>
 
-                <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                        <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                    </>
+                )}
 
-                {/* Hard Skills */}
-                <Box sx={{ p: '30px 15px' }}>
-                    {hardSkills.map((skill) => (
-                        <Box key={skill.name} sx={{ mb: 2 }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                                <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
-                                <Text.Percentage>{skill.value} %</Text.Percentage>
-                            </Box>
-                            <SkillBar
-                                variant="determinate"
-                                value={animateSkills ? skill.value : 0}
-                                sx={{
-                                    '& .MuiLinearProgress-bar': {
-                                        transition: `transform 1400ms ease-in-out ${300 + hardSkills.indexOf(skill) * 100}ms`
-                                    }
-                                }}
-                            />
+                {linearSkills.length > 0 && (
+                    <>
+                        <Box sx={{ p: '30px 15px' }}>
+                            {linearSkills.map((skill, index) => (
+                                <Box key={skill.id} sx={{ mb: 2 }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                                        <Text.BodySmall color="primary">{skill.name}</Text.BodySmall>
+                                        <Text.Percentage>{skill.value} %</Text.Percentage>
+                                    </Box>
+                                    <SkillBar
+                                        variant="determinate"
+                                        value={animateSkills ? skill.value : 0}
+                                        sx={{
+                                            '& .MuiLinearProgress-bar': {
+                                                transition: `transform 1400ms ease-in-out ${300 + index * 100}ms`
+                                            }
+                                        }}
+                                    />
+                                </Box>
+                            ))}
                         </Box>
-                    ))}
-                </Box>
 
-                <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                        <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                    </>
+                )}
 
-                {/* Knowledge List */}
-                <KnowledgeList>
-                    {knowledgeList.map((item, index) => (
-                        <ListItem key={index}>{item}</ListItem>
-                    ))}
-                </KnowledgeList>
+                {knowledgeSkills.length > 0 && (
+                    <>
+                        <KnowledgeList>
+                            {knowledgeSkills.map((skill) => (
+                                <ListItem key={skill.id}>{skill.name}</ListItem>
+                            ))}
+                        </KnowledgeList>
 
-                <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                        <Divider sx={{ bgcolor: colors.mutedText, opacity: 0.3 }} />
+                    </>
+                )}
 
-                {/* Download CV */}
                 <Box sx={{ p: '15px 15px', textAlign: 'center' }}>
-                    <Button.Download href={contentfulData.cvDownloadUrl} download>
+                    <Button.Download href={personalInfo.cvDownloadUrl} download>
                         Download CV
                     </Button.Download>
                 </Box>
             </ScrollContent>
 
-            {/* Social Links */}
-            <SocialLinks>
-                {socialLinks.map((link) => (
-                    <Box
-                        key={link.id}
-                        component="a"
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{
-                            color: colors.secondaryText,
-                            transition: '0.2s ease-in-out',
-                            fontSize: '14px',
-                            '&:hover': {
-                                textShadow: '0 0 3px rgba(250, 250, 252, 0.4)',
-                                color: colors.primaryText
-                            }
-                        }}>
-                        ○
-                    </Box>
-                ))}
-            </SocialLinks>
+            {socialLinks.length > 0 && (
+                <SocialLinks>
+                    {socialLinks.map((link) => (
+                        <Box
+                            key={link.id}
+                            component="a"
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                                color: colors.secondaryText,
+                                transition: '0.2s ease-in-out',
+                                fontSize: '14px',
+                                '&:hover': {
+                                    textShadow: '0 0 3px rgba(250, 250, 252, 0.4)',
+                                    color: colors.primaryText
+                                }
+                            }}>
+                            ○
+                        </Box>
+                    ))}
+                </SocialLinks>
+            )}
         </InfoBarContainer>
     );
 };
 
-const LoadingScreen = () => (
-    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
-    </Box>
-);
-
-const ErrorMessage = ({ message }: { message: string }) => (
-    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <Text.BodyLarge color="primary">{message}</Text.BodyLarge>
-    </Box>
-);
-
 export default InfoBar;
-
-// ---------------------------STYLED COMPONENTS-------------------------------------------//
 
 const InfoBarContainer = styled(Box)(() => ({
     width: 290,

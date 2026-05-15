@@ -1,5 +1,38 @@
 import client from './contentful';
-import { PersonalInformationEntry, PersonalInformationSkeleton } from '../types/contentful';
+import {
+    PersonalInformationEntry,
+    PersonalInformationSkeleton,
+    SocialLinkEntry,
+    SocialLinkSkeleton,
+    WorkExperienceEntry,
+    WorkExperienceSkeleton,
+    EducationEntry,
+    EducationSkeleton,
+    SkillEntry,
+    SkillSkeleton,
+    ProjectEntry,
+    ProjectSkeleton
+} from '../types/contentful';
+import type { Asset, Entry, EntrySkeletonType } from 'contentful';
+
+function assetUrl(asset: Asset | undefined | null, fallback: string): string {
+    if (!asset) return fallback;
+    const url = (asset as Asset).fields?.file?.url;
+    return url ? `https:${url}` : fallback;
+}
+
+async function fetchEntries<S extends EntrySkeletonType>(contentType: string): Promise<Entry<S>[]> {
+    try {
+        const entries = await client.getEntries<S>({
+            content_type: contentType,
+            order: ['fields.order'] as any // eslint-disable-line @typescript-eslint/no-explicit-any
+        });
+        return entries.items;
+    } catch {
+        console.error(`Error fetching ${contentType}`);
+        return [];
+    }
+}
 
 export async function getPersonalInfo(): Promise<PersonalInformationEntry | null> {
     try {
@@ -7,12 +40,7 @@ export async function getPersonalInfo(): Promise<PersonalInformationEntry | null
             content_type: 'personalInformation',
             limit: 1
         });
-
-        if (entries.items.length > 0) {
-            return entries.items[0];
-        }
-
-        return null;
+        return entries.items[0] ?? null;
     } catch (error) {
         console.error('Error fetching personal information:', error);
         return null;
@@ -20,30 +48,150 @@ export async function getPersonalInfo(): Promise<PersonalInformationEntry | null
 }
 
 export function extractPersonalInfo(entry: PersonalInformationEntry) {
-    // Cast fields to any to avoid Contentful SDK localization type complexity
-    const fields = entry.fields as any;
-
+    const f = entry.fields;
+    const firstName = String(f.firstName ?? '');
+    const lastName = String(f.lastName ?? '');
     return {
-        firstName: (fields.firstName as string) || '',
-        lastName: (fields.lastName as string) || '',
-        name: `${(fields.firstName as string) || ''} ${(fields.lastName as string) || ''}`.trim(),
-        title: (fields.title as string) || '',
-        subtitle: (fields.subtitle as string) || '',
-        residence: (fields.residence as string) || '',
-        city: (fields.city as string) || '',
-        birthDate: (fields.birthDate as string) || '1988-07-01',
-        email: (fields.email as string) || '',
-        phone: (fields.phone as string) || '',
-        address: (fields.address as string) || '',
-        avatar: fields.avatar?.fields?.file?.url ? `https:${fields.avatar.fields.file.url}` : '/images/face-1.jpg',
-        bannerImage: fields.bannerImage?.fields?.file?.url
-            ? `https:${fields.bannerImage.fields.file.url}`
-            : '/images/face-2.png',
-        typingTexts: (fields.typingTexts as string[]) || [],
-        bannerTitle: (fields.bannerTitle as string) || '',
-        bannerSubtitle: (fields.bannerSubtitle as string) || '',
-        cvDownloadUrl: fields.cvFile?.fields?.file?.url ? `https:${fields.cvFile.fields.file.url}` : '/files/cv.txt'
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`.trim(),
+        title: String(f.title ?? ''),
+        subtitle: String(f.subtitle ?? ''),
+        residence: String(f.residence ?? ''),
+        city: String(f.city ?? ''),
+        birthDate: String(f.birthDate ?? '1988-07-01'),
+        email: String(f.email ?? ''),
+        phone: String(f.phone ?? ''),
+        address: String(f.address ?? ''),
+        avatar: assetUrl(f.avatar as Asset | undefined, '/images/face-1.jpg'),
+        bannerImage: assetUrl(f.bannerImage as Asset | undefined, '/images/face-2.png'),
+        typingTexts: (f.typingTexts as unknown as string[]) ?? [],
+        bannerTitle: String(f.bannerTitle ?? ''),
+        bannerSubtitle: String(f.bannerSubtitle ?? ''),
+        cvDownloadUrl: assetUrl(f.cvFile as Asset | undefined, '/files/cv.txt')
     };
 }
 
 export type ExtractedPersonalInfo = ReturnType<typeof extractPersonalInfo>;
+
+export const getSocialLinks = () => fetchEntries<SocialLinkSkeleton>('socialLink');
+
+export function extractSocialLink(entry: SocialLinkEntry) {
+    const f = entry.fields;
+    return {
+        id: entry.sys.id,
+        name: String(f.name ?? ''),
+        url: String(f.url ?? '#'),
+        icon: String(f.icon ?? ''),
+        order: Number(f.order ?? 0)
+    };
+}
+
+export type ExtractedSocialLink = ReturnType<typeof extractSocialLink>;
+
+export const getWorkExperience = () => fetchEntries<WorkExperienceSkeleton>('workExperience');
+
+function formatDateRange(startDate: string, endDate?: string, isCurrent?: boolean): string {
+    const toYear = (d: string) => new Date(d).getFullYear().toString();
+    const start = toYear(startDate);
+    const end = isCurrent ? 'Present' : endDate ? toYear(endDate) : 'Present';
+    return `${start} - ${end}`;
+}
+
+export function extractWorkExperience(entry: WorkExperienceEntry) {
+    const f = entry.fields;
+    return {
+        id: entry.sys.id,
+        company: String(f.company ?? ''),
+        role: String(f.role ?? ''),
+        year: formatDateRange(String(f.startDate), f.endDate ? String(f.endDate) : undefined, Boolean(f.isCurrent)),
+        location: String(f.location ?? ''),
+        description: f.description ?? null,
+        technologies: (f.technologies as unknown as string[]) ?? [],
+        isCurrent: Boolean(f.isCurrent),
+        order: Number(f.order ?? 0)
+    };
+}
+
+export type ExtractedWorkExperience = ReturnType<typeof extractWorkExperience>;
+
+export const getEducation = () => fetchEntries<EducationSkeleton>('education');
+
+export function extractEducation(entry: EducationEntry) {
+    const f = entry.fields;
+    return {
+        id: entry.sys.id,
+        institution: String(f.institution ?? ''),
+        degree: String(f.degree ?? ''),
+        year: formatDateRange(String(f.startDate), f.endDate ? String(f.endDate) : undefined),
+        description: f.description ?? null,
+        order: Number(f.order ?? 0)
+    };
+}
+
+export type ExtractedEducation = ReturnType<typeof extractEducation>;
+
+export const getSkills = () => fetchEntries<SkillSkeleton>('skill');
+
+export function extractSkill(entry: SkillEntry) {
+    const f = entry.fields;
+    return {
+        id: entry.sys.id,
+        name: String(f.name ?? ''),
+        category: String(f.category ?? ''),
+        value: Number(f.value ?? 0),
+        order: Number(f.order ?? 0)
+    };
+}
+
+export type ExtractedSkill = ReturnType<typeof extractSkill>;
+
+export const getProjects = () => fetchEntries<ProjectSkeleton>('project');
+
+export function extractProject(entry: ProjectEntry) {
+    const f = entry.fields;
+    return {
+        id: entry.sys.id,
+        title: String(f.title ?? ''),
+        slug: String(f.slug ?? ''),
+        category: String(f.category ?? ''),
+        description: f.description ?? null,
+        shortDescription: String(f.shortDescription ?? ''),
+        thumbnail: assetUrl(f.thumbnail as Asset | undefined, '/images/works/thumbnail/1.jpg'),
+        technologies: (f.technologies as unknown as string[]) ?? [],
+        liveUrl: String(f.liveUrl ?? ''),
+        repoUrl: String(f.repoUrl ?? ''),
+        featured: Boolean(f.featured),
+        order: Number(f.order ?? 0)
+    };
+}
+
+export type ExtractedProject = ReturnType<typeof extractProject>;
+
+// Placeholder types for sections not in Contentful (Stats, Services, Testimonials)
+// These sections may be removed from the site in the future.
+
+export interface ExtractedStat {
+    id: string;
+    label: string;
+    value: number;
+    suffix: string;
+    order: number;
+}
+
+export interface ExtractedService {
+    id: string;
+    title: string;
+    description: string;
+    order: number;
+}
+
+export interface ExtractedTestimonial {
+    id: string;
+    name: string;
+    role: string;
+    text: string;
+    rating: number;
+    avatar: string;
+    order: number;
+}

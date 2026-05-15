@@ -3,13 +3,19 @@
 import React from 'react';
 import { Box, Typography, Card, Avatar, Rating } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { testimonials } from '@/content';
+import { ExtractedTestimonial } from '@/lib/contentful-api';
 
-export function Recommendations() {
+interface RecommendationsProps {
+    testimonials: ExtractedTestimonial[];
+}
+
+export function Recommendations({ testimonials }: RecommendationsProps) {
+    if (!testimonials || testimonials.length === 0) return null;
+
     return (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 4 }}>
             {testimonials.map((testimonial, index) => (
-                <TestimonialCard key={`${testimonial.name}-${index}`}>
+                <TestimonialCard key={`${testimonial.id}-${index}`}>
                     <Avatar
                         src={testimonial.avatar}
                         sx={{
