@@ -1,14 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { motion } from 'framer-motion';
-import { personalInfo as staticPersonalInfo } from '../../content';
-import { colors } from '../../styles/theme';
-import Text from '../shared/Text';
-import Button from '../shared/Button';
-import { ExtractedPersonalInfo } from '../../lib/contentful-api';
+import { colors } from '@/styles/theme';
+import Text from '@/components/shared/Text';
+import Button from '@/components/shared/Button';
+import { ExtractedPersonalInfo } from '@/lib/contentful-api';
 
 interface BannerProps {
     className?: string;
@@ -16,17 +15,20 @@ interface BannerProps {
 }
 
 export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData }) => {
-    // Use CMS data if available, fall back to static content
-    const typingTexts = cmsData?.typingTexts?.length ? cmsData.typingTexts : staticPersonalInfo.typingTexts;
-    const bannerImage = cmsData?.bannerImage || staticPersonalInfo.bannerImage;
-    const personName = cmsData?.name || staticPersonalInfo.name;
+    const typingTexts = useMemo(
+        () => (cmsData?.typingTexts?.length ? cmsData.typingTexts : []),
+        [cmsData?.typingTexts]
+    );
+    const bannerImage = cmsData?.bannerImage || '/images/face-2.png';
+    const personName = cmsData?.name || '';
 
     const [typedText, setTypedText] = useState('');
     const [textIndex, setTextIndex] = useState(0);
     const [charIndex, setCharIndex] = useState(0);
 
-    // Typing animation effect
     useEffect(() => {
+        if (!typingTexts.length) return;
+
         const typingInterval = setInterval(() => {
             if (charIndex < typingTexts[textIndex].length) {
                 setTypedText((prev) => prev + typingTexts[textIndex][charIndex]);
@@ -47,9 +49,7 @@ export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData
     return (
         <BannerContainer className={className}>
             <BannerContent>
-                {/* Main Title */}
                 <BannerTitle>
-                    {/* Title  */}
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -66,7 +66,6 @@ export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData
                         </Text.DisplayLarge>
                     </motion.div>
 
-                    {/* Subtitle with typing effect */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -77,7 +76,6 @@ export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData
                         </CodeText>
                     </motion.div>
 
-                    {/* Button */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -102,6 +100,7 @@ export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData
                         </ButtonsFrame>
                     </motion.div>
                 </BannerTitle>
+
                 <Box
                     sx={{
                         display: { xs: 'none', xl: 'none', '2xl': 'flex' },
@@ -121,8 +120,6 @@ export const Banner: React.FC<BannerProps> = ({ className, personalInfo: cmsData
         </BannerContainer>
     );
 };
-
-// ---------------------------STYLED COMPONENTS-------------------------------------------//
 
 const BannerContainer = styled(Box)(() => ({
     position: 'relative',
@@ -171,10 +168,9 @@ const BannerContent = styled(Box)(({ theme }) => ({
 const BannerTitle = styled(Box)(({ theme }) => ({
     flex: 1,
     minWidth: 0,
-    paddingBottom: '60px', // space at bottom when photo is present (xl+)
-    paddingRight: '20px', // gap between title and photo
+    paddingBottom: '60px',
+    paddingRight: '20px',
     [theme.breakpoints.down('xl')]: {
-        // Photo is hidden below xl — let title use full available width
         paddingBottom: 0,
         paddingRight: 0
     },

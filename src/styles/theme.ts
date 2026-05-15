@@ -2,6 +2,8 @@ import { createTheme } from '@mui/material/styles';
 
 export const colors = {
     primary: '#FFC107',
+    primaryHover: '#e6ac00',
+    success: '#4caf50',
     appBackground: '#191923',
     contentBackground: '#1e1e28',
     sidebarBackground: '#20202a',
