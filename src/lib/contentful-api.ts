@@ -154,8 +154,8 @@ export async function getProjects(): Promise<ProjectEntry[]> {
             include: 2 // resolves linked Assets (thumbnail, primaryScreenshot, screenshots)
         });
         return entries.items as ProjectEntry[];
-    } catch {
-        console.error('Error fetching projects');
+    } catch (error) {
+        console.error('Error fetching projects:', error);
         return [];
     }
 }
@@ -199,6 +199,26 @@ export function extractProject(entry: ProjectEntry) {
 }
 
 export type ExtractedProject = ReturnType<typeof extractProject>;
+
+// ---------------------------------------------------------------------------
+// Rich Text utilities
+// ---------------------------------------------------------------------------
+
+export function extractRichTextParagraphs(richText: unknown): string[] {
+    if (!richText || typeof richText !== 'object') return [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rt = richText as any;
+    if (!Array.isArray(rt.content)) return [];
+    return rt.content
+        .filter((node: { nodeType: string }) => node.nodeType === 'paragraph')
+        .map((node: { content: { nodeType: string; value: string }[] }) =>
+            node.content
+                .filter((inline) => inline.nodeType === 'text')
+                .map((inline) => inline.value)
+                .join('')
+        )
+        .filter((text: string) => text.length > 0);
+}
 
 // Placeholder types for sections not in Contentful (Stats, Services, Testimonials)
 // These sections may be removed from the site in the future.

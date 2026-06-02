@@ -6,7 +6,7 @@ import { styled } from '@mui/material/styles';
 import Text from '@/components/shared/Text';
 import { ExtractedWorkExperience, ExtractedEducation } from '@/lib/contentful-api';
 
-interface HistoryClientProps {
+interface HistoryProps {
     workHistory: ExtractedWorkExperience[];
     education: ExtractedEducation[];
 }
@@ -43,7 +43,7 @@ function TimelineSection({ title, entries }: { title: string; entries: TimelineE
     );
 }
 
-export default function HistoryClient({ workHistory, education }: HistoryClientProps) {
+export default function History({ workHistory, education }: HistoryProps) {
     const workEntries: TimelineEntry[] = workHistory.map((item) => ({
         id: item.id,
         year: item.year,

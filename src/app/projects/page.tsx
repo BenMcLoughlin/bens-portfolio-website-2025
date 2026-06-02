@@ -1,6 +1,6 @@
 import React from 'react';
 import { getProjects, extractProject } from '../../lib/contentful-api';
-import ProjectsClient from './ProjectsClient';
+import ProjectsPage from './Projects';
 
 export default async function Projects() {
     const projectEntries = await getProjects();
@@ -13,5 +13,5 @@ export default async function Projects() {
         ...categories.map((cat) => ({ key: cat, label: cat.charAt(0).toUpperCase() + cat.slice(1) }))
     ];
 
-    return <ProjectsClient projects={projects} projectCategories={projectCategories} />;
+    return <ProjectsPage projects={projects} projectCategories={projectCategories} />;
 }

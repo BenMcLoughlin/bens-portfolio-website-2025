@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Box, Chip, Button } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { styled, keyframes } from '@mui/material/styles';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -11,59 +11,23 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Text from '@/components/shared/Text';
 import { PageFooter } from '@/components/shared/PageFooter';
-import { ExtractedProject } from '@/lib/contentful-api';
+import { ExtractedProject, extractRichTextParagraphs } from '@/lib/contentful-api';
+import { useCarousel } from '@/hooks';
 import { colors } from '@/styles/theme';
 
-// ---------------------------------------------------------------------------
-// Utility — extract plain text paragraphs from Contentful minimal RichText
-// ---------------------------------------------------------------------------
-function extractDescriptionParagraphs(richText: unknown): string[] {
-    if (!richText || typeof richText !== 'object') return [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rt = richText as any;
-    if (!Array.isArray(rt.content)) return [];
-    return rt.content
-        .filter((node: { nodeType: string }) => node.nodeType === 'paragraph')
-        .map((node: { content: { nodeType: string; value: string }[] }) =>
-            node.content
-                .filter((inline) => inline.nodeType === 'text')
-                .map((inline) => inline.value)
-                .join('')
-        )
-        .filter((text: string) => text.length > 0);
-}
-
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
-interface ProjectDetailClientProps {
+interface ProjectDetailProps {
     project: ExtractedProject;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-export default function ProjectDetailClient({ project }: ProjectDetailClientProps) {
-    const paragraphs = extractDescriptionParagraphs(project.description);
+export default function ProjectDetail({ project }: ProjectDetailProps) {
+    const paragraphs = extractRichTextParagraphs(project.description);
 
-    // Build the screenshots array: prefer `screenshots`, fall back to primaryScreenshot, then thumbnail
-    const allImages: string[] =
-        project.screenshots.length > 0
-            ? project.screenshots
-            : project.primaryScreenshot
-              ? [project.primaryScreenshot]
-              : [project.thumbnail];
-
-    const [activeIndex, setActiveIndex] = useState(0);
-
-    const prev = () => setActiveIndex((i) => (i === 0 ? allImages.length - 1 : i - 1));
-    const next = () => setActiveIndex((i) => (i === allImages.length - 1 ? 0 : i + 1));
+    const { images: allImages, activeIndex, setActiveIndex, prev, next } = useCarousel(project);
 
     return (
-        <Box>
-            {/* ── Section header ─────────────────────────────────────── */}
+        <PageWrapper>
             <SectionHeader>
-                <Text.HeadingSection>{project.title}</Text.HeadingSection>
+                <Text.HeadingSection sx={{ flex: 1, textAlign: 'center' }}>{project.title}</Text.HeadingSection>
                 <Chip
                     label={project.category}
                     size="small"
@@ -75,22 +39,26 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
                         color: colors.primary,
                         backgroundColor: 'transparent',
                         border: `1px solid ${colors.primary}`,
-                        borderRadius: '4px'
+                        borderRadius: '4px',
+                        flexShrink: 0
                     }}
                 />
             </SectionHeader>
 
-            {/* ── Screenshot carousel ────────────────────────────────── */}
             <CarouselContainer>
                 <CarouselFrame>
-                    <Image
-                        key={activeIndex}
-                        src={allImages[activeIndex]}
-                        alt={`${project.title} screenshot ${activeIndex + 1}`}
-                        fill
-                        style={{ objectFit: 'contain' }}
-                        priority={activeIndex === 0}
-                    />
+                    {allImages.length === 0 ? (
+                        <NoImagePlaceholder>No images available</NoImagePlaceholder>
+                    ) : (
+                        <Image
+                            key={allImages[activeIndex]}
+                            src={allImages[activeIndex]}
+                            alt={`${project.title} screenshot ${activeIndex + 1}`}
+                            fill
+                            style={{ objectFit: 'contain' }}
+                            priority={activeIndex === 0}
+                        />
+                    )}
 
                     {allImages.length > 1 && (
                         <>
@@ -104,7 +72,6 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
                     )}
                 </CarouselFrame>
 
-                {/* Dot indicators */}
                 {allImages.length > 1 && (
                     <DotsRow>
                         {allImages.map((_, i) => (
@@ -114,9 +81,7 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
                 )}
             </CarouselContainer>
 
-            {/* ── Description + Metadata ─────────────────────────────── */}
             <DetailsRow>
-                {/* Description card */}
                 <DescriptionCard>
                     <Text.HeadingCard sx={{ mb: 2 }}>Description</Text.HeadingCard>
 
@@ -157,7 +122,6 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
                     )}
                 </DescriptionCard>
 
-                {/* Metadata card */}
                 <MetaCard>
                     <Text.HeadingCard sx={{ mb: 2 }}>Project Info</Text.HeadingCard>
                     <MetaList>
@@ -206,20 +170,25 @@ export default function ProjectDetailClient({ project }: ProjectDetailClientProp
                 </MetaCard>
             </DetailsRow>
 
-            {/* ── Back link ──────────────────────────────────────────── */}
             <BackLink href="/projects">
                 <ArrowBackIcon sx={{ fontSize: 14, mr: 0.75 }} />
                 Back to Projects
             </BackLink>
 
             <PageFooter />
-        </Box>
+        </PageWrapper>
     );
 }
 
-// ---------------------------------------------------------------------------
-// Styled components
-// ---------------------------------------------------------------------------
+const fadeUp = keyframes`
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0);    }
+`;
+
+const PageWrapper = styled(Box)({
+    paddingTop: 32,
+    animation: `${fadeUp} 0.4s ease-out both`
+});
 
 const SectionHeader = styled(Box)({
     display: 'flex',
@@ -239,11 +208,11 @@ const CarouselFrame = styled(Box)({
     width: '100%',
     height: '420px',
     overflow: 'hidden',
-    backgroundColor: '#0d0d14',
+    backgroundColor: colors.surfaceDeep,
     borderRadius: '6px'
 });
 
-const NavButton = styled(Box)<{ side: 'left' | 'right' }>(({ side }) => ({
+const NavButton = styled('button')<{ side: 'left' | 'right' }>(({ side }) => ({
     position: 'absolute',
     top: '50%',
     transform: 'translateY(-50%)',
@@ -254,12 +223,17 @@ const NavButton = styled(Box)<{ side: 'left' | 'right' }>(({ side }) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: colors.navButtonBg,
+    border: 'none',
     borderRadius: '50%',
     cursor: 'pointer',
-    color: '#fff',
+    color: colors.primaryText,
     transition: 'background-color 0.2s',
-    '&:hover': { backgroundColor: 'rgba(0,0,0,0.8)' }
+    '&:hover': { backgroundColor: colors.navButtonHover },
+    '&:focus-visible': {
+        outline: `2px solid ${colors.primary}`,
+        outlineOffset: '2px'
+    }
 }));
 
 const DotsRow = styled(Box)({
@@ -273,7 +247,7 @@ const Dot = styled(Box)<{ active: boolean }>(({ active }) => ({
     width: 8,
     height: 8,
     borderRadius: '50%',
-    backgroundColor: active ? colors.primary : '#444',
+    backgroundColor: active ? colors.primary : colors.dotInactive,
     cursor: 'pointer',
     transition: 'background-color 0.2s'
 }));
@@ -289,13 +263,13 @@ const DetailsRow = styled(Box)(({ theme }) => ({
 }));
 
 const DescriptionCard = styled(Box)({
-    backgroundColor: '#15151f',
+    backgroundColor: colors.surfaceCard,
     borderRadius: '6px',
     padding: '28px 24px'
 });
 
 const MetaCard = styled(Box)({
-    backgroundColor: '#15151f',
+    backgroundColor: colors.surfaceCard,
     borderRadius: '6px',
     padding: '28px 24px'
 });
@@ -312,7 +286,7 @@ const MetaItem = styled('li')({
     gap: 2,
     paddingBottom: 14,
     marginBottom: 14,
-    borderBottom: '1px solid rgba(255,255,255,0.07)',
+    borderBottom: `1px solid ${colors.subtleBorder}`,
     '&:last-child': {
         borderBottom: 'none',
         marginBottom: 0,
@@ -331,8 +305,21 @@ const MetaLabel = styled('h6')({
 
 const MetaValue = styled('span')({
     fontSize: '13px',
-    color: '#ccc',
+    color: colors.subtleText,
     lineHeight: 1.5
+});
+
+const NoImagePlaceholder = styled(Box)({
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '11px',
+    letterSpacing: '1px',
+    textTransform: 'uppercase',
+    color: colors.secondaryText,
+    opacity: 0.4
 });
 
 const BackLink = styled(Link)({

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Box, Card, Button } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { styled, keyframes } from '@mui/material/styles';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -16,12 +16,12 @@ interface Category {
     label: string;
 }
 
-interface ProjectsClientProps {
+interface ProjectsProps {
     projects: ExtractedProject[];
     projectCategories: Category[];
 }
 
-export default function ProjectsClient({ projects, projectCategories }: ProjectsClientProps) {
+export default function Projects({ projects, projectCategories }: ProjectsProps) {
     const [activeFilter, setActiveFilter] = useState('all');
     const router = useRouter();
 
@@ -29,7 +29,7 @@ export default function ProjectsClient({ projects, projectCategories }: Projects
         activeFilter === 'all' ? projects : projects.filter((project) => project.category === activeFilter);
 
     return (
-        <Box>
+        <PageWrapper>
             <FilterContainer>
                 {projectCategories.map((category) => (
                     <FilterLink
@@ -72,9 +72,18 @@ export default function ProjectsClient({ projects, projectCategories }: Projects
             </ProjectsGrid>
 
             <PageFooter />
-        </Box>
+        </PageWrapper>
     );
 }
+
+const fadeUp = keyframes`
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0);    }
+`;
+
+const PageWrapper = styled(Box)({
+    animation: `${fadeUp} 0.4s ease-out both`
+});
 
 const FilterContainer = styled(Box)({
     marginBottom: 30,
