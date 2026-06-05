@@ -23,7 +23,14 @@ export const colors = {
     bannerOverlayMid: 'rgba(45, 45, 58, 0.7)',
     bannerOverlayEnd: 'rgba(43, 43, 53, 0.7)',
     portfolioOverlayStart: 'rgba(45, 45, 58, 0.98)',
-    portfolioOverlayEnd: 'rgba(43, 43, 53, 0.98)'
+    portfolioOverlayEnd: 'rgba(43, 43, 53, 0.98)',
+    surfaceDeep: '#0d0d14',
+    surfaceCard: '#15151f',
+    subtleText: '#cccccc',
+    dotInactive: '#444444',
+    subtleBorder: 'rgba(255,255,255,0.07)',
+    navButtonBg: 'rgba(0,0,0,0.5)',
+    navButtonHover: 'rgba(0,0,0,0.8)'
 };
 
 const gradients = {

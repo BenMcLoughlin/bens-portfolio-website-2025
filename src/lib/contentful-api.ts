@@ -146,10 +146,40 @@ export function extractSkill(entry: SkillEntry) {
 
 export type ExtractedSkill = ReturnType<typeof extractSkill>;
 
-export const getProjects = () => fetchEntries<ProjectSkeleton>('project');
+export async function getProjects(): Promise<ProjectEntry[]> {
+    try {
+        const entries = await client.getEntries<ProjectSkeleton>({
+            content_type: 'project',
+            order: ['fields.order'] as any, // eslint-disable-line @typescript-eslint/no-explicit-any
+            include: 2 // resolves linked Assets (thumbnail, primaryScreenshot, screenshots)
+        });
+        return entries.items as ProjectEntry[];
+    } catch (error) {
+        console.error('Error fetching projects:', error);
+        return [];
+    }
+}
+
+export async function getProjectBySlug(slug: string): Promise<ProjectEntry | null> {
+    try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const query: any = {
+            content_type: 'project',
+            'fields.slug': slug,
+            limit: 1,
+            include: 2 // resolves linked Assets (primaryScreenshot, screenshots)
+        };
+        const entries = await client.getEntries<ProjectSkeleton>(query);
+        return (entries.items[0] as ProjectEntry) ?? null;
+    } catch (error) {
+        console.error('Error fetching project by slug:', error);
+        return null;
+    }
+}
 
 export function extractProject(entry: ProjectEntry) {
     const f = entry.fields;
+    const screenshotAssets = (f.screenshots as unknown as Asset[]) ?? [];
     return {
         id: entry.sys.id,
         title: String(f.title ?? ''),
@@ -157,7 +187,9 @@ export function extractProject(entry: ProjectEntry) {
         category: String(f.category ?? ''),
         description: f.description ?? null,
         shortDescription: String(f.shortDescription ?? ''),
-        thumbnail: assetUrl(f.thumbnail as Asset | undefined, '/images/works/thumbnail/1.jpg'),
+        thumbnail: assetUrl(f.thumbnail as Asset | undefined, ''),
+        primaryScreenshot: assetUrl(f.primaryScreenshot as Asset | undefined, ''),
+        screenshots: screenshotAssets.map((a) => assetUrl(a, '')).filter(Boolean),
         technologies: (f.technologies as unknown as string[]) ?? [],
         liveUrl: String(f.liveUrl ?? ''),
         repoUrl: String(f.repoUrl ?? ''),
@@ -167,6 +199,26 @@ export function extractProject(entry: ProjectEntry) {
 }
 
 export type ExtractedProject = ReturnType<typeof extractProject>;
+
+// ---------------------------------------------------------------------------
+// Rich Text utilities
+// ---------------------------------------------------------------------------
+
+export function extractRichTextParagraphs(richText: unknown): string[] {
+    if (!richText || typeof richText !== 'object') return [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rt = richText as any;
+    if (!Array.isArray(rt.content)) return [];
+    return rt.content
+        .filter((node: { nodeType: string }) => node.nodeType === 'paragraph')
+        .map((node: { content: { nodeType: string; value: string }[] }) =>
+            node.content
+                .filter((inline) => inline.nodeType === 'text')
+                .map((inline) => inline.value)
+                .join('')
+        )
+        .filter((text: string) => text.length > 0);
+}
 
 // Placeholder types for sections not in Contentful (Stats, Services, Testimonials)
 // These sections may be removed from the site in the future.

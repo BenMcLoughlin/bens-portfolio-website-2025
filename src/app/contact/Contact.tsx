@@ -11,11 +11,11 @@ import Text from '@/components/shared/Text';
 import { PageFooter } from '@/components/shared/PageFooter';
 import { ExtractedPersonalInfo } from '@/lib/contentful-api';
 
-interface ContactClientProps {
+interface ContactProps {
     personalInfo: ExtractedPersonalInfo | null;
 }
 
-export default function ContactClient({ personalInfo }: ContactClientProps) {
+export default function Contact({ personalInfo }: ContactProps) {
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
     const [showSuccess, setShowSuccess] = useState(false);
 

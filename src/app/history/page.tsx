@@ -1,6 +1,6 @@
 import React from 'react';
 import { getWorkExperience, extractWorkExperience, getEducation, extractEducation } from '../../lib/contentful-api';
-import HistoryClient from './HistoryClient';
+import HistoryPage from './History';
 
 export default async function History() {
     const [workEntries, educationEntries] = await Promise.all([getWorkExperience(), getEducation()]);
@@ -8,5 +8,5 @@ export default async function History() {
     const workHistory = workEntries.map(extractWorkExperience);
     const education = educationEntries.map(extractEducation);
 
-    return <HistoryClient workHistory={workHistory} education={education} />;
+    return <HistoryPage workHistory={workHistory} education={education} />;
 }

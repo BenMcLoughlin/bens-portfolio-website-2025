@@ -91,6 +91,8 @@ export interface ProjectSkeleton extends EntrySkeletonType {
         description: any;
         shortDescription?: string;
         thumbnail?: Asset;
+        primaryScreenshot?: Asset;
+        screenshots?: Asset[];
         technologies?: string[];
         liveUrl?: string;
         repoUrl?: string;

@@ -18,7 +18,7 @@ interface MenuBarProps {
 
 const menuItems = [
     { label: 'HOME', href: '/' },
-    { label: 'PORTFOLIO', href: '/portfolio' },
+    { label: 'PROJECTS', href: '/projects' },
     { label: 'HISTORY', href: '/history' },
     { label: 'CONTACT', href: '/contact' },
     { label: 'BLOG', href: '/blog' },
@@ -26,8 +26,14 @@ const menuItems = [
 ];
 
 export default function MenuBar({ open, onOpenChange, lang, onLangChange }: MenuBarProps) {
-    const pathname = usePathname();
-    const currentTitle = menuItems.find((i) => i.href === pathname)?.label ?? 'HOME';
+    const rawPathname = usePathname();
+    const pathname = rawPathname ?? '/';
+
+    // Match a menu item — exact for '/', prefix for all others
+    const matchItem = (href: string) =>
+        href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+
+    const currentTitle = menuItems.find((i) => matchItem(i.href))?.label ?? 'HOME';
 
     return (
         <Rail data-open={open}>
@@ -49,7 +55,7 @@ export default function MenuBar({ open, onOpenChange, lang, onLangChange }: Menu
                         {menuItems.map((item, idx) => (
                             <Item key={item.label} style={{ ['--delay' as string]: `${0.05 + idx * 0.05}s` }}>
                                 <Link href={item.href} style={{ textDecoration: 'none' }}>
-                                    <ItemLink data-current={pathname === item.href ? '' : undefined}>
+                                    <ItemLink data-current={matchItem(item.href) ? '' : undefined}>
                                         {item.label}
                                     </ItemLink>
                                 </Link>
