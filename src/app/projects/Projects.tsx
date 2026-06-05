@@ -41,9 +41,9 @@ export default function Projects({ projects, projectCategories }: ProjectsProps)
                 ))}
             </FilterContainer>
 
-            <ProjectsGrid>
-                {filteredProjects.map((project) => (
-                    <ProjectItem key={project.id}>
+            <ProjectsGrid key={activeFilter}>
+                {filteredProjects.map((project, index) => (
+                    <ProjectItem key={project.id} animIndex={index}>
                         <ProjectImageFrame onClick={() => router.push(`/projects/${project.slug}`)}>
                             {project.thumbnail ? (
                                 <Image
@@ -81,13 +81,15 @@ const fadeUp = keyframes`
     to   { opacity: 1; transform: translateY(0);    }
 `;
 
-const PageWrapper = styled(Box)({
-    animation: `${fadeUp} 0.4s ease-out both`
-});
+const PageWrapper = styled(Box)(({ theme }) => ({
+    padding: '40px 40px',
+    [theme.breakpoints.down('md')]: {
+        padding: '24px 20px'
+    }
+}));
 
 const FilterContainer = styled(Box)({
     marginBottom: 30,
-    paddingLeft: 30,
     display: 'flex',
     flexWrap: 'wrap',
     gap: 15
@@ -124,11 +126,12 @@ const ProjectsGrid = styled(Box)(({ theme }) => ({
     [theme.breakpoints.up('md')]: { gridTemplateColumns: 'repeat(2, 1fr)' }
 }));
 
-const ProjectItem = styled(Card)({
+const ProjectItem = styled(Card)<{ animIndex: number }>(({ animIndex }) => ({
     background: 'transparent',
     boxShadow: 'none',
-    marginBottom: 30
-});
+    animation: `${fadeUp} 0.5s ease-out both`,
+    animationDelay: `${animIndex * 80}ms`
+}));
 
 const ProjectImageFrame = styled(Box)({
     position: 'relative',

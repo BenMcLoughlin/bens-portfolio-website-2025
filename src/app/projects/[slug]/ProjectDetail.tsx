@@ -185,10 +185,13 @@ const fadeUp = keyframes`
     to   { opacity: 1; transform: translateY(0);    }
 `;
 
-const PageWrapper = styled(Box)({
-    paddingTop: 32,
-    animation: `${fadeUp} 0.4s ease-out both`
-});
+const PageWrapper = styled(Box)(({ theme }) => ({
+    padding: '32px 40px 40px',
+    animation: `${fadeUp} 0.4s ease-out both`,
+    [theme.breakpoints.down('md')]: {
+        padding: '24px 20px'
+    }
+}));
 
 const SectionHeader = styled(Box)({
     display: 'flex',
